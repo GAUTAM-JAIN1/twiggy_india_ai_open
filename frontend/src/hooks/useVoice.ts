@@ -2,6 +2,16 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { API_BASE_URL } from "@/lib/api";
+import {
+  BargeInDetector,
+  VAD,
+  VadTracker,
+  createAnalyserWithSink,
+  pickRecorderMime,
+  readRms,
+  speakWithBrowserIndianVoice,
+  splitIntoSpeakableChunks,
+} from "@/lib/voiceLoop";
 
 const quiet = Array<number>(8).fill(0.14);
 const initial = {
@@ -17,6 +27,12 @@ const initial = {
 type State = typeof initial;
 type Transcript = (text: string, live: boolean) => void;
 
+type Speech = {
+  abort: AbortController;
+  source: AudioBufferSourceNode | null;
+  wake?: () => void;
+};
+
 // One audio session per authenticated persona. Async callbacks check ownership
 // before they can start playback, reopen the mic or submit a transcript.
 function createVoiceSession(
@@ -27,20 +43,33 @@ function createVoiceSession(
 ) {
   let live = false;
   let readAloud = false;
-  let waiting = false;
+  let waiting = false; // a chat turn is in flight
+  let starting = false;
+  let speaking = false; // audio is actually audible
+  let fillerPlaying = false;
+  let echoGuardUntil = 0;
   let generation = 0;
+  let ticks = 0;
   let context: AudioContext | null = null;
+  let stream: MediaStream | null = null;
+  let micOpening: Promise<boolean> | null = null;
+  let micNode: MediaStreamAudioSourceNode | null = null;
+  let micAnalyser: AnalyserNode | null = null;
+  let outAnalyser: AnalyserNode | null = null;
   let capture: MediaRecorder | null = null;
-  let playback: AudioBufferSourceNode | null = null;
-  let speechRequest: AbortController | null = null;
+  let speech: Speech | null = null;
   let transcription: AbortController | null = null;
   let filler: Promise<AudioBuffer | null> | null = null;
-  let preload: AbortController | null = null;
+  let fillerSource: AudioBufferSourceNode | null = null;
+  let fillerDone: Promise<void> = Promise.resolve();
+  let fillerWake: (() => void) | undefined;
   let fillerPlayed = false;
+  let preload: AbortController | null = null;
   let toolTimer: ReturnType<typeof setTimeout> | undefined;
   let noticeTimer: ReturnType<typeof setTimeout> | undefined;
   let meter: ReturnType<typeof setInterval> | undefined;
-  let recordingLimit: ReturnType<typeof setTimeout> | undefined;
+  const vad = new VadTracker();
+  const barge = new BargeInDetector();
   const headers = { Authorization: "Bearer " + token };
 
   function notice(message: string) {
@@ -55,67 +84,135 @@ function createVoiceSession(
     return context;
   }
 
-  function stopMeter() {
-    clearInterval(meter);
-    clearTimeout(recordingLimit);
-    update({ audioLevels: quiet });
-  }
-
-  function monitor(node: AudioNode, detectSilence: boolean) {
-    stopMeter();
-    const analyser = node.context.createAnalyser();
-    analyser.fftSize = 1024;
-    node.connect(analyser);
-    const samples = new Float32Array(analyser.fftSize);
-    const levels = new Uint8Array(analyser.frequencyBinCount);
-    let speechFrames = 0;
-    let lastSpeech = 0;
-    meter = setInterval(() => {
-      analyser.getByteFrequencyData(levels);
-      update({
-        audioLevels: quiet.map((min, i) => Math.max(min, levels[2 + i * 3] / 255)),
+  // The mic stays open for the whole live call, so the noise floor is learned
+  // once and barge-in can hear the user while the reply is playing.
+  function openMic(): Promise<boolean> {
+    if (stream?.getAudioTracks()[0]?.readyState === "live") return Promise.resolve(true);
+    if (micOpening) return micOpening;
+    const id = generation;
+    const pending = navigator.mediaDevices
+      .getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
+      })
+      .then((next) => {
+        if (id !== generation) {
+          next.getTracks().forEach((track) => track.stop());
+          return false;
+        }
+        const ctx = audioContext();
+        stream = next;
+        micAnalyser = createAnalyserWithSink(ctx);
+        micNode = ctx.createMediaStreamSource(next);
+        micNode.connect(micAnalyser);
+        startMeter();
+        return true;
+      })
+      .finally(() => {
+        if (micOpening === pending) micOpening = null;
       });
-      if (!detectSilence) return;
-      analyser.getFloatTimeDomainData(samples);
-      let sum = 0;
-      for (const sample of samples) sum += sample * sample;
-      const rms = Math.sqrt(sum / samples.length);
-      const now = performance.now();
-      if (rms >= 0.018) {
-        if (++speechFrames >= 2) lastSpeech = now;
-      } else {
-        speechFrames = 0;
-        if (lastSpeech && now - lastSpeech >= 1300) stopRecording();
-      }
-    }, 50);
+    micOpening = pending;
+    return pending;
   }
 
-  function cancelSpeech() {
-    speechRequest?.abort();
-    speechRequest = null;
-    if (playback) {
-      playback.onended = null;
-      playback.stop();
-      playback.disconnect();
-      playback = null;
-      stopMeter();
-    }
-    update({ isSpeaking: false });
+  function closeMic() {
+    micNode?.disconnect();
+    micAnalyser?.disconnect();
+    stream?.getTracks().forEach((track) => track.stop());
+    micNode = micAnalyser = stream = null;
   }
 
   function discardMic() {
-    clearTimeout(recordingLimit);
     if (capture) {
-      capture.onstop = null;
-      capture.ondataavailable = null;
+      capture.onstop = capture.onerror = capture.ondataavailable = null;
       if (capture.state !== "inactive") capture.stop();
-      capture.stream.getTracks().forEach((track) => track.stop());
       capture = null;
-      stopMeter();
     }
     transcription?.abort();
     transcription = null;
+    if (!live) closeMic();
     update({ isRecording: false, isTranscribing: false });
+  }
+
+  function startMeter() {
+    meter ??= setInterval(tick, 33);
+  }
+
+  function stopMeter() {
+    clearInterval(meter);
+    meter = undefined;
+    update({ audioLevels: quiet });
+  }
+
+  function tick() {
+    const now = performance.now();
+    const shown = speaking || fillerPlaying ? outAnalyser : capture ? micAnalyser : null;
+    if (++ticks % 2 === 0) {
+      let levels = quiet;
+      if (shown) {
+        const bins = new Uint8Array(shown.frequencyBinCount);
+        shown.getByteFrequencyData(bins);
+        levels = quiet.map((min, i) => Math.max(min, bins[2 + i * 3] / 255));
+      }
+      update({ audioLevels: levels });
+    }
+    if (micAnalyser) {
+      const rms = readRms(micAnalyser);
+      if (speaking) {
+        if (live && barge.update(rms, now)) {
+          echoGuardUntil = 0;
+          stopSpeech(false);
+          void startRecording(true);
+        }
+      } else if (fillerPlaying) {
+        // Ignore mic echo while the filler clip plays.
+      } else if (capture) {
+        if (live) {
+          const action = vad.update(rms, now);
+          if (action === "stop") stopRecording();
+          else if (action === "recycle") discardMic();
+        } else if (now - vad.startedAt > 60000) stopRecording();
+      } else if (now >= echoGuardUntil) {
+        vad.observe(rms);
+      }
+    }
+    // Watchdog: whatever ended the last step, a live call goes back to listening.
+    if (live && !waiting && !speech && !capture && !transcription && !fillerPlaying && now >= echoGuardUntil) {
+      void startRecording();
+    } else if (!live && !capture && !speech && !fillerPlaying && !micOpening) stopMeter();
+  }
+
+  function stopFiller() {
+    clearTimeout(toolTimer);
+    toolTimer = undefined;
+    fillerPlaying = false;
+    if (fillerSource) {
+      const src = fillerSource;
+      fillerSource = null;
+      src.onended = null;
+      try { src.stop(); } catch {}
+      src.disconnect();
+    }
+    fillerWake?.();
+    fillerWake = undefined;
+    fillerDone = Promise.resolve();
+  }
+
+  function stopSpeech(naturalEnd = false) {
+    const job = speech;
+    speech = null;
+    speaking = false;
+    if (naturalEnd) echoGuardUntil = performance.now() + 400;
+    if (job) {
+      job.abort.abort();
+      if (job.source) {
+        job.source.onended = null;
+        try { job.source.stop(); } catch {}
+        job.source.disconnect();
+      }
+      job.wake?.();
+      window.speechSynthesis?.cancel();
+    }
+    update({ isSpeaking: false });
   }
 
   async function synthesize(text: string, signal: AbortSignal) {
@@ -131,134 +228,143 @@ function createVoiceSession(
     return audioContext().decodeAudioData(data);
   }
 
-  function resumeListening() {
-    if (live && !waiting && !capture && !transcription && !speechRequest) {
-      void startRecording();
-    }
+  function beginSpeaking() {
+    if (speaking) return;
+    speaking = true;
+    barge.begin(performance.now());
+    startMeter();
+    update({ isSpeaking: true });
   }
 
-  function play(buffer: AudioBuffer) {
+  function playChunk(job: Speech, buffer: AudioBuffer) {
     const ctx = audioContext();
+    outAnalyser ??= createAnalyserWithSink(ctx);
     const source = ctx.createBufferSource();
-    playback = source;
     source.buffer = buffer;
     source.connect(ctx.destination);
-    monitor(source, false);
-    source.onended = () => {
-      if (playback !== source) return;
-      playback = null;
-      source.disconnect();
-      stopMeter();
-      update({ isSpeaking: false });
-      resumeListening();
-    };
-    update({ isSpeaking: true });
-    source.start();
+    source.connect(outAnalyser);
+    job.source = source;
+    return new Promise<void>((resolve) => {
+      job.wake = resolve;
+      source.onended = () => resolve();
+      source.start();
+    });
   }
 
-  async function speakText(text: string) {
-    if (!(live || readAloud) || !text.trim()) return resumeListening();
+  // Sentence-sized TTS requests, fetched one ahead, so the first audio starts early.
+  async function speakText(text: string, after: Promise<void> = Promise.resolve()) {
+    if (!(live || readAloud) || !text.trim()) return;
     discardMic();
-    cancelSpeech();
-    const request = new AbortController();
-    speechRequest = request;
+    stopSpeech();
+    const job: Speech = { abort: new AbortController(), source: null };
+    speech = job;
     update({ isSpeaking: true });
+    const chunks = splitIntoSpeakableChunks(text);
+    const audio: Promise<AudioBuffer>[] = [];
+    const prepare = (i: number) => {
+      if (i >= chunks.length || audio[i] !== undefined) return;
+      audio[i] = synthesize(chunks[i], job.abort.signal);
+      audio[i].catch(() => {});
+    };
+    let next = 0;
     try {
-      const audio = await synthesize(text, request.signal);
-      if (request.signal.aborted) return;
-      speechRequest = null;
-      play(audio);
+      for (; next < chunks.length; next++) {
+        prepare(next);
+        prepare(next + 1);
+        const buffer = await audio[next];
+        await after;
+        if (speech !== job) return;
+        beginSpeaking();
+        await playChunk(job, buffer);
+        if (speech !== job) return;
+      }
     } catch {
-      if (request.signal.aborted) return;
-      cancelSpeech();
-      notice("Couldn’t play the voice reply.");
-      resumeListening();
+      if (speech !== job) return;
+      beginSpeaking();
+      const spoken = await speakWithBrowserIndianVoice(chunks.slice(next).join(" "));
+      if (speech !== job) return;
+      if (!spoken) notice("Couldn’t play the voice reply.");
     }
+    stopSpeech(true);
+    if (live && performance.now() >= echoGuardUntil) void startRecording();
   }
 
-  async function transcribe(blob: Blob, id: number) {
-    if (!blob.size) return resumeListening();
+  async function transcribe(blob: Blob) {
     const request = new AbortController();
     transcription = request;
     update({ isTranscribing: true });
+    let text = "";
+    let failed = false;
     try {
       const body = new FormData();
-      body.append("audio", blob, "utterance.webm");
+      const extension = blob.type.includes("mp4") ? "mp4" : "webm";
+      body.append("audio", blob, "utterance." + extension);
       const response = await fetch(API_BASE_URL + "/api/voice/stt", {
-        method: "POST", headers, body, signal: request.signal,
+        method: "POST", headers, body,
+        signal: AbortSignal.any([request.signal, AbortSignal.timeout(30000)]),
       });
       if (!response.ok) throw new Error("Transcription unavailable");
       const data = await response.json();
-      if (generation !== id) return;
-      const text = (data.transcript ?? data.text ?? "").trim();
-      if (text) {
-        transcription = null;
-        update({ isTranscribing: false });
-        submit(text, live);
-        return;
-      }
-      notice("No speech detected. Please try again.");
+      text = (data.transcript ?? data.text ?? "").trim();
     } catch {
-      if (generation !== id) return;
-      notice("Couldn’t transcribe that. Please try again.");
+      failed = true;
     }
-    if (generation === id) {
-      transcription = null;
-      update({ isTranscribing: false });
-      resumeListening();
-    }
+    if (transcription !== request) return; // superseded or stopped
+    transcription = null;
+    update({ isTranscribing: false });
+    if (text) submit(text, live);
+    else if (failed) notice("Couldn’t transcribe that. Please try again.");
+    else if (!live) notice("No speech detected. Please try again.");
   }
 
   function stopRecording() {
     if (!capture || capture.state === "inactive") return;
-    stopMeter();
     capture.stop();
-    capture.stream.getTracks().forEach((track) => track.stop());
     update({ isRecording: false, isTranscribing: true });
   }
 
-  async function startRecording() {
-    if (capture || transcription || waiting) return;
-    cancelSpeech();
-    const id = ++generation;
-    let stream: MediaStream | undefined;
+  async function startRecording(bargedIn = false) {
+    if (capture || transcription || waiting || starting || fillerPlaying) return;
+    if (!bargedIn && live && performance.now() < echoGuardUntil) return;
+    starting = true;
+    stopSpeech(false);
+    const id = generation;
     try {
-      const ctx = audioContext();
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true },
-      });
-      if (id !== generation) {
-        stream.getTracks().forEach((track) => track.stop());
-        return;
-      }
-      const recorder = new MediaRecorder(stream);
-      capture = recorder;
+      audioContext();
+      if (!(await openMic()) || id !== generation || capture || waiting || speech || !stream) return;
+      const mime = pickRecorderMime();
+      const recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
       const chunks: Blob[] = [];
       recorder.ondataavailable = (event) => {
         if (event.data.size) chunks.push(event.data);
       };
       recorder.onstop = () => {
-        if (id !== generation) return;
+        if (capture !== recorder) return;
         capture = null;
-        stopMeter();
-        recorder.stream.getTracks().forEach((track) => track.stop());
-        update({ isRecording: false, isTranscribing: false });
-        void transcribe(new Blob(chunks, { type: recorder.mimeType || "audio/webm" }), id);
+        const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+        if (!live) closeMic();
+        update({ isRecording: false });
+        // Live mode never uploads silence; push-to-talk trusts the button.
+        if (blob.size && (!live || (vad.hasSpoken && blob.size >= VAD.MIN_BLOB_BYTES))) {
+          void transcribe(blob);
+        } else update({ isTranscribing: false });
       };
       recorder.onerror = () => {
-        if (id !== generation) return;
         stop();
         notice("Microphone interrupted. Please try again.");
       };
-      monitor(ctx.createMediaStreamSource(stream), live);
-      recorder.start();
-      recordingLimit = setTimeout(stopRecording, 60000);
+      // After a barge-in the user is already talking, so skip the echo warm-up.
+      vad.reset(performance.now() - (bargedIn ? VAD.WARMUP_MS : 0));
+      recorder.start(250);
+      capture = recorder;
+      startMeter();
       update({ isRecording: true, voiceNotice: null });
     } catch {
-      stream?.getTracks().forEach((track) => track.stop());
       if (id !== generation) return;
       stop();
       notice("Microphone unavailable. Check your browser permissions.");
+    } finally {
+      starting = false;
     }
   }
 
@@ -266,22 +372,27 @@ function createVoiceSession(
     generation++;
     live = false;
     waiting = false;
-    clearTimeout(toolTimer);
+    echoGuardUntil = 0;
+    fillerPlaying = false;
+    micOpening = null;
+    preload?.abort();
+    preload = null;
+    filler = null;
     clearTimeout(noticeTimer);
-    cancelSpeech();
+    stopFiller();
+    stopSpeech(false);
     discardMic();
     stopMeter();
     if (context) void context.close().catch(() => {});
-    context = null;
+    context = outAnalyser = null;
     update({ live: false, voiceNotice: null });
   }
 
   function toggleLive() {
     if (live) return stop();
     if (waiting) return;
-    generation++;
     discardMic();
-    cancelSpeech();
+    stopSpeech();
     try {
       audioContext();
     } catch {
@@ -290,60 +401,87 @@ function createVoiceSession(
     }
     live = true;
     update({ live: true, voiceNotice: null });
-    void speakText("Haanji batao, " + city + " mein aaj kya order karein?");
+    void speakText("Haanji batao, aaj " + city + " mein kya mangwayein?");
+    // Ask for the mic during the greeting, so listening starts without a gap.
+    openMic().catch(() => {
+      stop();
+      notice("Microphone unavailable. Check your browser permissions.");
+    });
     if (!filler) {
       preload = new AbortController();
-      filler = synthesize("Ek second, menu dekh rahi hoon.", preload.signal).catch(() => null);
+      filler = synthesize("Ruko, check karti hoon.", preload.signal).catch(() => null);
     }
   }
 
+  // Spoken only, never added to the chat.
   function toolStarted(name: string) {
-    if (!live || fillerPlayed || !["search_restaurants", "get_menu"].includes(name)) return;
-    clearTimeout(toolTimer);
+    if (!live || fillerPlayed || toolTimer || !["search_restaurants", "get_menu"].includes(name)) return;
     const cached = filler;
     toolTimer = setTimeout(async () => {
+      const id = generation;
       const clip = await cached;
-      if (!clip || !live || !waiting || !toolTimer || playback || fillerPlayed) return;
+      if (!clip || id !== generation || !waiting || speech || fillerPlayed) return;
       fillerPlayed = true;
-      play(clip);
-    }, 450);
-  }
-
-  function toolEnded() {
-    clearTimeout(toolTimer);
-    toolTimer = undefined;
+      const ctx = audioContext();
+      outAnalyser ??= createAnalyserWithSink(ctx);
+      const source = ctx.createBufferSource();
+      source.buffer = clip;
+      source.connect(ctx.destination);
+      source.connect(outAnalyser);
+      fillerSource = source;
+      fillerPlaying = true;
+      startMeter();
+      fillerDone = new Promise((resolve) => {
+        fillerWake = resolve;
+        source.onended = () => {
+          if (fillerSource === source) {
+            fillerSource = null;
+            fillerPlaying = false;
+            echoGuardUntil = performance.now() + 400;
+          }
+          fillerWake = undefined;
+          resolve();
+        };
+      });
+      source.start();
+    }, 400);
   }
 
   return {
-    startRecording, stopRecording, speakText, toggleLive, stop,
-    toolStarted, toolEnded,
-    toggleRecording: () => capture ? stopRecording() : void startRecording(),
+    startRecording: () => startRecording(),
+    stopRecording,
+    speakText: (text: string) => speakText(text),
+    toggleLive,
+    stop,
+    toolStarted,
+    toolEnded() {}, // The filler covers the whole turn, not one fast tool call.
+    toggleRecording: () => (capture ? stopRecording() : void startRecording()),
     clearVoiceNotice: () => update({ voiceNotice: null }),
     toggleTts() {
       readAloud = !readAloud;
       if (readAloud) audioContext();
-      else if (!live) cancelSpeech();
+      else if (!live) stopSpeech();
       update({ ttsEnabled: readAloud });
     },
     interrupt() {
-      toolEnded();
-      cancelSpeech();
+      stopFiller();
+      stopSpeech();
       waiting = false;
-      resumeListening();
+      if (live) void startRecording();
     },
     beginTurn() {
-      generation++;
       waiting = true;
       fillerPlayed = false;
+      stopFiller();
       discardMic();
-      cancelSpeech();
+      stopSpeech();
       return live;
     },
     finishTurn(text: string) {
       waiting = false;
-      toolEnded();
-      cancelSpeech();
-      void speakText(text);
+      clearTimeout(toolTimer);
+      toolTimer = undefined;
+      void speakText(text, fillerDone);
     },
     dispose() {
       stop();

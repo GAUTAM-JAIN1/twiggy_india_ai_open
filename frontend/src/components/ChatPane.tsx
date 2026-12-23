@@ -22,7 +22,7 @@ const Orb = dynamic(() => import("./VoiceOrb3D"), { ssr: false });
 function inline(text: string) {
   return text.split(/(\*{3}[^*\n]+\*{3}|\*{2}[^*\n]+\*{2}|\*[^*\n]+\*)/g)
     .map((part, i) => {
-      const content = part.replace(/\*/g, "");
+      const content = part.replace(/\*|`|__/g, "").replace(/\s*\|\s*/g, " · ");
       if (i % 2 === 0) return content;
       if (part.startsWith("***")) return <strong key={i}><em>{content}</em></strong>;
       if (part.startsWith("**")) return <strong key={i}>{content}</strong>;
@@ -30,13 +30,41 @@ function inline(text: string) {
     });
 }
 
+const bullet = /^\s*[-*•]\s+/;
+const tableRow = /^\s*\|/;
+const tableRule = /^[\s|:-]*-{2}[\s|:-]*$/;
+
+function cells(line: string) {
+  return line.trim().replace(/^\||\|$/g, "").split("|").map((cell) => cell.trim());
+}
+
 function ChatText({ text }: { text: string }) {
   const lines = text.split(/\r?\n/);
   const blocks = [];
-  const bullet = /^\s*[-*•]\s+/;
   for (let i = 0; i < lines.length; ) {
     const start = i;
-    if (bullet.test(lines[i])) {
+    if (tableRow.test(lines[i])) {
+      const rows = [];
+      while (i < lines.length && tableRow.test(lines[i])) rows.push(lines[i++]);
+      const headed = rows.length > 1 && tableRule.test(rows[1]);
+      blocks.push(
+        <div className="overflow-x-auto" key={start}>
+          <table className="text-left">
+            <tbody>
+              {rows.filter((row) => !tableRule.test(row)).map((row, r) => (
+                <tr key={r}>
+                  {cells(row).map((cell, c) =>
+                    headed && r === 0
+                      ? <th className="pr-3 align-top" key={c}>{inline(cell)}</th>
+                      : <td className="pr-3 align-top" key={c}>{inline(cell)}</td>,
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>,
+      );
+    } else if (bullet.test(lines[i])) {
       const items = [];
       while (i < lines.length && bullet.test(lines[i])) {
         items.push(<li key={i}>{inline(lines[i].replace(bullet, ""))}</li>);
@@ -45,7 +73,10 @@ function ChatText({ text }: { text: string }) {
       blocks.push(<ul className="list-disc pl-5" key={start}>{items}</ul>);
     } else {
       const line = lines[i++];
-      blocks.push(<div key={start}>{line ? inline(line) : <br />}</div>);
+      const heading = /^\s*#{1,6}\s+/;
+      if (heading.test(line)) {
+        blocks.push(<div key={start}><strong>{inline(line.replace(heading, ""))}</strong></div>);
+      } else blocks.push(<div key={start}>{line ? inline(line) : <br />}</div>);
     }
   }
   return <>{blocks}</>;

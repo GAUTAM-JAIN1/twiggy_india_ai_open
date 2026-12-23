@@ -68,10 +68,10 @@ function Fluid({ state, volume }: { state: OrbState; volume: number }) {
     [],
   );
   const target = useMemo(() => new Color(tones[state]), [state]);
-  useFrame((_, dt) => {
+  useFrame(({ clock }, dt) => {
     const energy =
       state === "voice"
-        ? volume
+        ? Math.max(volume, 0.2 + 0.05 * Math.sin(clock.elapsedTime * 3))
         : state === "thinking"
           ? 0.65
           : state === "idle"

@@ -226,19 +226,30 @@ export function GenieWorkspace() {
   useEffect(() => {
     let active = true;
     const init = async () => {
-      try {
-        const h = await checkHealth();
-        if (active) {
-          setBackendHealth({
-            online: h.status === "ok",
-            restaurants: h.restaurants,
-            dishes: h.dishes,
-          });
+      let online = false;
+      for (let attempt = 0; attempt < 3 && active; attempt++) {
+        try {
+          const h = await checkHealth();
+          if (active) {
+            setBackendHealth({
+              online: h.status === "ok",
+              restaurants: h.restaurants,
+              dishes: h.dishes,
+            });
+            setToast((prev) => (prev?.message === "Waking up Genie server…" ? null : prev));
+            online = true;
+          }
+          break;
+        } catch {
+          if (!active) return;
+          if (attempt < 2) {
+            showToast("warn", "Waking up Genie server…");
+            await new Promise((resolve) => setTimeout(resolve, 4000));
+          }
         }
-      } catch {
-        if (active) {
-          setBackendHealth({ online: false, restaurants: 0, dishes: 0 });
-        }
+      }
+      if (!online && active) {
+        setBackendHealth({ online: false, restaurants: 0, dishes: 0 });
       }
 
       if (!active) return;
@@ -265,7 +276,7 @@ export function GenieWorkspace() {
       active = false;
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };
-  }, [hydrateSession]);
+  }, [hydrateSession, showToast]);
 
   const applyNewSession = useCallback(
     async (newToken: string) => {
@@ -394,8 +405,6 @@ export function GenieWorkspace() {
   }, [token, user, showToast]);
 
   const invalidatePreview = useCallback(() => {
-    // Manual cart changes must also retire the session that could accept a typed yes.
-    sessionId.current = makeId("chat");
     setMessages((prev) => prev.map((m) =>
       m.previewState === "pending" ? { ...m, previewState: "stale" } : m
     ));
@@ -565,6 +574,7 @@ export function GenieWorkspace() {
       chatAbortRef.current = controller;
       setSending(true);
       let accumulatedText = "";
+      let sseError = false;
 
       const updateAssistant = (updater: (m: ChatMessage) => ChatMessage) => {
         setMessages((prev) =>
@@ -586,10 +596,7 @@ export function GenieWorkspace() {
             session_id: sessionId.current,
             confirmation_id: confirmationId,
             voice_mode: voiceMode,
-            history: messages.slice(-12).map((m) => ({
-              role: m.role,
-              content: m.content,
-            })),
+            history: [],
           }),
           signal: controller.signal,
         });
@@ -821,6 +828,7 @@ export function GenieWorkspace() {
                     : undefined;
               void refreshOrders(token, focusId);
             } else if (evt.event === "error") {
+              sseError = true;
               updateAssistant((m) => ({
                 ...m,
                 error: String(
@@ -837,6 +845,7 @@ export function GenieWorkspace() {
         if (controller.signal.aborted) {
           updateAssistant((m) => ({ ...m, streaming: false }));
         } else {
+          sseError = true;
           const msg =
             err instanceof Error
               ? err.message
@@ -847,11 +856,14 @@ export function GenieWorkspace() {
         if (chatAbortRef.current === controller) {
           setSending(false);
           chatAbortRef.current = null;
-          voice.finishTurn(controller.signal.aborted ? "" : accumulatedText);
+          const reply = controller.signal.aborted
+            ? ""
+            : accumulatedText || (sseError && voiceMode ? "Sorry, thoda network issue aa gaya, dobara try karein?" : "");
+          voice.finishTurn(reply);
         }
       }
     },
-    [token, messages, refreshCart, refreshOrders, voice],
+    [token, refreshCart, refreshOrders, voice],
   );
 
   useEffect(() => {

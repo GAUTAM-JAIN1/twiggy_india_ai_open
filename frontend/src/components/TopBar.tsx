@@ -48,7 +48,15 @@ export function Sheet({
   );
 }
 
-function MCPInfo({ token, tools }: { token: string; tools: string[] | null }) {
+function MCPInfo({
+  token,
+  tools,
+  mlReady,
+}: {
+  token: string;
+  tools: string[] | null;
+  mlReady: boolean | null;
+}) {
   const [client, setClient] = useState("Cursor");
   const [message, setMessage] = useState("");
   const url = API_BASE_URL + "/mcp";
@@ -92,6 +100,11 @@ function MCPInfo({ token, tools }: { token: string; tools: string[] | null }) {
             ? tools.length + " tools online"
             : "Unavailable"}
       </p>
+      {mlReady && (
+        <p className="text-xs opacity-75">
+          Local ML Active · NLU + Recommender + Injection Guard
+        </p>
+      )}
       <div className="chips">
         {tools?.map((t) => (
           <span key={t}>{t}</span>
@@ -151,6 +164,7 @@ export function TopBar({
 }: Props) {
   const [panel, setPanel] = useState<"orders" | "mcp" | null>(null);
   const [tools, setTools] = useState<string[] | null>(null);
+  const [mlReady, setMlReady] = useState<boolean | null>(null);
   useEffect(() => {
     let active = true;
     async function load() {
@@ -177,12 +191,31 @@ export function TopBar({
       } catch {
         if (active) setTools([]);
       }
+      try {
+        const mlResp = await fetch(API_BASE_URL + "/api/ml/status");
+        if (!mlResp.ok) return;
+        const mlJson = (await mlResp.json()) as {
+          models_loaded?: Record<string, boolean>;
+        };
+        const loaded = mlJson.models_loaded;
+        if (active && loaded) {
+          setMlReady(
+            Boolean(
+              loaded.injection_classifier &&
+                loaded.nlu_bundle &&
+                loaded.city_recommender,
+            ),
+          );
+        }
+      } catch {
+        // Silent graceful fallback if ML status endpoint is unreachable.
+      }
     }
     void load();
     return () => {
       active = false;
     };
-  }, [token, panel]);
+  }, [token]);
   const safety = [
     user.city,
     user.diet === "veg" ? "Veg" : DIET_META[user.diet].label,
@@ -226,7 +259,7 @@ export function TopBar({
           title="MCP connection"
           close={() => setPanel(null)}
         >
-          <MCPInfo token={token} tools={tools} />
+          <MCPInfo token={token} tools={tools} mlReady={mlReady} />
         </Sheet>
       )}
       {panel === "orders" && (
