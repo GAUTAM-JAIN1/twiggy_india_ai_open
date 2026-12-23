@@ -1,0 +1,76 @@
+{
+  "injection_classifier": {
+    "model": "TfidfFeatureUnion(word 1-2 + char_wb 3-5) + CalibratedLogisticRegression(C=2.0)",
+    "dataset_size": 440,
+    "train_size": 352,
+    "val_size": 88,
+    "class_balance": {
+      "benign": 220,
+      "adversarial": 220
+    },
+    "threshold": 0.85,
+    "precision": 1.0,
+    "recall": 0.8409,
+    "f1": 0.9136,
+    "f1_at_0_5": 0.9438,
+    "roc_auc": 0.9933,
+    "confusion_matrix": [
+      [
+        44,
+        0
+      ],
+      [
+        7,
+        37
+      ]
+    ],
+    "official_benign_check": {
+      "benign_restaurants_checked": 112,
+      "restaurant_false_positives": 0,
+      "max_restaurant_score": 0.0148,
+      "dishes_checked": 3000,
+      "dish_false_positives": 0,
+      "max_dish_score": 0.3956
+    },
+    "avg_inference_ms": 2.67,
+    "artifact_path": "backend/ml/artifacts/injection_clf.joblib",
+    "artifact_size_bytes": 386648
+  },
+  "nlu": {
+    "model": "4x TfidfFeatureUnion(word 1-2 + char_wb 3-5) + CalibratedLinearSVC(C=1.0)",
+    "dataset_size": 900,
+    "heads": {
+      "intent_clf": {
+        "num_classes": 11,
+        "train_size": 720,
+        "val_size": 180,
+        "accuracy": 0.8944,
+        "macro_f1": 0.8876
+      },
+      "category_clf": {
+        "num_classes": 8,
+        "train_size": 720,
+        "val_size": 180,
+        "accuracy": 0.95,
+        "macro_f1": 0.9192
+      },
+      "health_clf": {
+        "num_classes": 3,
+        "train_size": 720,
+        "val_size": 180,
+        "accuracy": 0.9611,
+        "macro_f1": 0.8949
+      },
+      "spice_clf": {
+        "num_classes": 5,
+        "train_size": 720,
+        "val_size": 180,
+        "accuracy": 0.9556,
+        "macro_f1": 0.884
+      }
+    },
+    "avg_inference_ms": 12.129,
+    "artifact_path": "backend/ml/artifacts/nlu_bundle.joblib",
+    "artifact_size_bytes": 2735897
+  }
+}
