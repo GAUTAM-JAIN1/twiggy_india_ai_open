@@ -1,0 +1,11 @@
+**
+!backend/
+!backend/requirements.txt
+!backend/app/
+!backend/app/**/*.py
+!backend/scripts/
+!backend/scripts/*.py
+!data/
+!data/official/
+!data/official/*.json
+!data/official/*.csv
