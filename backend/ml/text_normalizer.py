@@ -267,6 +267,118 @@ _DEVANAGARI_WORDS: dict[str, str] = {
 _DEVANAGARI_WORD_RE = re.compile(r"[\u0900-\u097F]+")
 _PUNCT_RE = re.compile(r"[^\w\s-]+", re.UNICODE)
 
+# Pure-Python Unicode Devanagari (U+0900-U+097F) phonetic transliteration tables.
+_DEVA_VOWELS: dict[str, str] = {
+    "अ": "a", "आ": "aa", "इ": "i", "ई": "ee", "उ": "u", "ऊ": "oo",
+    "ऋ": "ri", "ॠ": "ri", "ऌ": "li", "ए": "e", "ऐ": "ai", "ओ": "o", "औ": "au",
+    "ऑ": "o", "ॲ": "e", "ऍ": "e",
+}
+_DEVA_MATRAS: dict[str, str] = {
+    "ा": "a", "ि": "i", "ी": "ee", "ु": "u", "ू": "oo",
+    "ृ": "ri", "ॄ": "ri", "ॢ": "li", "े": "e", "ै": "ai", "ो": "o", "ौ": "au",
+    "ॉ": "o", "ॅ": "e",
+}
+_DEVA_CONSONANTS: dict[str, str] = {
+    "क": "k", "ख": "kh", "ग": "g", "घ": "gh", "ङ": "ng",
+    "च": "ch", "छ": "chh", "ज": "j", "झ": "jh", "ञ": "ny",
+    "ट": "t", "ठ": "th", "ड": "d", "ढ": "dh", "ण": "n",
+    "त": "t", "थ": "th", "द": "d", "ध": "dh", "न": "n",
+    "प": "p", "फ": "ph", "ब": "b", "भ": "bh", "म": "m",
+    "य": "y", "र": "r", "ल": "l", "ळ": "l", "व": "v",
+    "श": "sh", "ष": "sh", "स": "s", "ह": "h",
+    "क़": "q", "ख़": "kh", "ग़": "gh", "ज़": "z",
+    "ड़": "d", "ढ़": "dh", "फ़": "f", "य़": "y", "ऱ": "r", "ऴ": "l",
+}
+_DEVA_SIGNS: dict[str, str] = {
+    "ं": "n", "ँ": "n", "ः": "h", "ऽ": "",
+    "।": ".", "॥": ".", "ॐ": "om",
+}
+_VIRAMA = "\u094d"
+_NUKTA = "\u093c"
+
+
+def transliterate_devanagari(text: str) -> str:
+    """Phonetic pure-Python Unicode Devanagari (U+0900-U+097F) to Latin transliterator."""
+    if not text or not _DEVANAGARI_WORD_RE.search(text):
+        return text
+    text = text.translate(_DEVANAGARI_DIGITS)
+    out: list[str] = []
+    n = len(text)
+    i = 0
+    while i < n:
+        ch = text[i]
+        # Combine base consonant + nukta when present.
+        if i + 1 < n and text[i + 1] == _NUKTA and (ch + _NUKTA) in _DEVA_CONSONANTS:
+            cons = _DEVA_CONSONANTS[ch + _NUKTA]
+            i += 2
+            next_ch = text[i] if i < n else ""
+            if next_ch == _VIRAMA:
+                out.append(cons)
+                i += 1
+            elif next_ch in _DEVA_MATRAS:
+                out.append(cons + _DEVA_MATRAS[next_ch])
+                i += 1
+            elif next_ch and ("\u0900" <= next_ch <= "\u097f") and next_ch not in ("।", "॥"):
+                out.append(cons + "a")
+            else:
+                out.append(cons)
+            continue
+        if ch in _DEVA_CONSONANTS:
+            cons = _DEVA_CONSONANTS[ch]
+            i += 1
+            if i < n and text[i] == _NUKTA:
+                i += 1
+            next_ch = text[i] if i < n else ""
+            if next_ch == _VIRAMA:
+                out.append(cons)
+                i += 1
+            elif next_ch in _DEVA_MATRAS:
+                out.append(cons + _DEVA_MATRAS[next_ch])
+                i += 1
+            elif next_ch and ("\u0900" <= next_ch <= "\u097f") and next_ch not in ("।", "॥"):
+                out.append(cons + "a")
+            else:
+                # Word-final Hindi schwa deletion (e.g., पनीर -> panir, मटर -> matar).
+                out.append(cons)
+            continue
+        if ch in _DEVA_VOWELS:
+            out.append(_DEVA_VOWELS[ch])
+        elif ch in _DEVA_MATRAS:
+            out.append(_DEVA_MATRAS[ch])
+        elif ch in _DEVA_SIGNS:
+            if ch in ("ं", "ँ") and i + 1 < n and text[i + 1] in ("प", "फ", "ब", "भ", "म"):
+                out.append("m")
+            else:
+                out.append(_DEVA_SIGNS[ch])
+        elif ch in (_VIRAMA, _NUKTA):
+            pass
+        elif "\u0900" <= ch <= "\u097f":
+            # Drop any other unmapped Devanagari combining/rare marks so zero leak remains.
+            pass
+        else:
+            out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def romanize_devanagari(text: str) -> str:
+    """Convert any Devanagari spans to natural Roman Hinglish while preserving punctuation and amounts."""
+    if not text or not _DEVANAGARI_WORD_RE.search(text):
+        return text
+    value = text.translate(_DEVANAGARI_DIGITS)
+    for src, dst in _DEVANAGARI_PHRASES:
+        if src in value:
+            value = value.replace(src, dst)
+
+    def _map_word(match: re.Match[str]) -> str:
+        word = match.group(0)
+        return _DEVANAGARI_WORDS.get(word, transliterate_devanagari(word))
+
+    value = _DEVANAGARI_WORD_RE.sub(_map_word, value)
+    if _DEVANAGARI_WORD_RE.search(value):
+        value = transliterate_devanagari(value)
+    return value
+
 # Indian craving synonym hints appended during normalization for NLU alignment.
 _SLANG_SYNONYMS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"\b(?:halka|halki|gym|pet\s+kharab|diet\s+wala)\b", re.IGNORECASE), "healthy"),
@@ -280,15 +392,17 @@ _EXCLUSION_STOPWORDS = {
     "bilkul", "please", "food", "dish", "dishes", "kuch", "bhi", "options", "option",
     "item", "items", "spicy", "teekha", "mild", "healthy", "cheat", "meal", "aur",
     "nahi", "mat", "no", "bina", "without", "dont", "show", "me", "the", "a", "an",
-    "it", "this", "that", "more", "some", "any", "zyada", "bahut", "koi",
+    "it", "this", "that", "more", "some", "any", "zyada", "bahut", "koi", "and", "ya",
+    "or", "ekdum", "kabhi", "toh", "to", "bhai", "yaar", "not", "do", "daal", "dalna",
+    "rakhna", "skip",
 }
 
 _EXCL_PREFIX_RE = re.compile(
-    r"\b(?:no|without|bina|dont\s+show|do\s+not\s+show|skip)\s+([a-z][a-z0-9_-]{2,})",
+    r"\b(?:no|without|bina|dont\s+show|do\s+not\s+show|skip)\s+([a-z][a-z0-9_-]{2,}(?:\s+(?:aur|and|ya|or)\s+[a-z][a-z0-9_-]{2,})*)",
     re.IGNORECASE,
 )
 _EXCL_SUFFIX_RE = re.compile(
-    r"\b([a-z][a-z0-9_-]{2,})\s+(?:mat\s+(?:dikhana|dikhao|do|daal|dalna|rakhna|batao)|nahi\s+chahiye|bilkul\s+nahi|nahi)\b",
+    r"\b([a-z][a-z0-9_-]{2,}(?:\s+(?:aur|and|ya|or)\s+[a-z][a-z0-9_-]{2,})*)\s+(?:(?:bilkul|bhi|ekdum|kabhi|toh|to)\s+)*(?:mat\s+(?:dikhana|dikhao|do|daal|dalna|rakhna|batao)|nahi\s+chahiye|bilkul\s+nahi|nahi)\b",
     re.IGNORECASE,
 )
 
@@ -339,11 +453,15 @@ def normalize_text(text: str) -> str:
 
     def _map_word(match: re.Match[str]) -> str:
         word = match.group(0)
-        return _DEVANAGARI_WORDS.get(word, word)
+        return _DEVANAGARI_WORDS.get(word, transliterate_devanagari(word))
 
     value = _DEVANAGARI_WORD_RE.sub(_map_word, value)
+    if _DEVANAGARI_WORD_RE.search(value):
+        value = transliterate_devanagari(value)
     value = value.casefold().replace("’", "'").replace("'", "")
     value = _PUNCT_RE.sub(" ", value)
+    # Collapse 3+ consecutive identical words from STT stutters (keeps legitimate "kya kya").
+    value = re.sub(r"\b(\w+)(?:\s+\1){2,}\b", r"\1", value)
     normalized = " ".join(value.split())
     extras: list[str] = []
     for pattern, canonical in _SLANG_SYNONYMS:
@@ -355,19 +473,18 @@ def normalize_text(text: str) -> str:
 
 
 def extract_exclusions(text: str) -> set[str]:
-    """Extract explicitly excluded dish/ingredient terms (e.g. 'paneer mat dikhana', 'no fried')."""
+    """Extract explicitly excluded dish/ingredient terms (e.g. 'paneer aur aloo bilkul mat dikhana', 'no fried')."""
     normalized = normalize_text(text)
     if not normalized:
         return set()
     terms: set[str] = set()
-    for match in _EXCL_PREFIX_RE.finditer(normalized):
-        word = match.group(1).strip().lower()
-        if word not in _EXCLUSION_STOPWORDS:
-            terms.add(word)
-    for match in _EXCL_SUFFIX_RE.finditer(normalized):
-        word = match.group(1).strip().lower()
-        if word not in _EXCLUSION_STOPWORDS:
-            terms.add(word)
+    for pattern in (_EXCL_PREFIX_RE, _EXCL_SUFFIX_RE):
+        for match in pattern.finditer(normalized):
+            chunk = match.group(1)
+            for token in re.split(r"\s+(?:aur|and|ya|or)\s+", chunk):
+                word = token.strip().lower()
+                if len(word) >= 3 and word not in _EXCLUSION_STOPWORDS:
+                    terms.add(word)
     return terms
 
 
