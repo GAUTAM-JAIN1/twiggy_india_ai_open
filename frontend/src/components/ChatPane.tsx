@@ -245,18 +245,11 @@ export function ChatPane({
                     Unsafe menu text ignored
                   </div>
                 )}
-                {blocked && (
-                  <div className="alert" role="alert">
-                    <ShieldAlert />
-                    <div>
-                      <strong>Guardrail blocked</strong>
-                      <ChatText text={m.content.trim() || blocked} />
-                    </div>
-                  </div>
-                )}
-                {m.content && !blocked && (
+                {m.content ? (
                   <div className="bubble"><ChatText text={m.content} /></div>
-                )}
+                ) : !m.streaming && blocked && !m.error ? (
+                  <div className="bubble"><ChatText text={blocked} /></div>
+                ) : null}
                 {m.error && <div className="alert"><ChatText text={m.error} /></div>}
                 {m.streaming && !m.content && !m.preview && (
                   <span className="thinking">Thinking…</span>

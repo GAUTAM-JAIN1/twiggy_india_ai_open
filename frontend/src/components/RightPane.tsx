@@ -41,6 +41,7 @@ interface Props {
   onClearCart: () => void;
   onPreviewOrder: () => void;
   onCancelOrder: (id: string) => void;
+  onDismissOrder?: () => void;
   focusOrder: number;
 }
 
@@ -157,6 +158,7 @@ export function RightPane(props: Props) {
     onClearCart,
     onPreviewOrder,
     onCancelOrder,
+    onDismissOrder,
   } = props;
   const [menu, setMenu] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -184,6 +186,7 @@ export function RightPane(props: Props) {
     streamConnected ||
     status === "DELIVERED" ||
     status === "CANCELLED";
+  const isTerminal = status === "DELIVERED" || status === "CANCELLED";
   const label = status
     ? ORDER_STATUS_META[status].label
     : cart.item_count
@@ -300,6 +303,19 @@ export function RightPane(props: Props) {
                       onClick={() => onCancelOrder(tracker.id)}
                     >
                       Cancel order
+                    </button>
+                  )}
+                  {isTerminal && (
+                    <button
+                      className="primary"
+                      aria-label="Dismiss finished order tracker"
+                      onClick={() => {
+                        setTracking(false);
+                        setCollapsed(false);
+                        onDismissOrder?.();
+                      }}
+                    >
+                      Done
                     </button>
                   )}
                 </div>

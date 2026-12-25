@@ -184,10 +184,19 @@ export function GenieWorkspace() {
     setUser(me);
     setCart(cartData);
     setOrders(orderList);
+    const activeOrder = orderList.find(
+      (o) => o.status !== "DELIVERED" && o.status !== "CANCELLED",
+    );
     setSelectedOrderId((prev) =>
-      prev && orderList.some((o) => o.id === prev)
+      prev &&
+      orderList.some(
+        (o) =>
+          o.id === prev &&
+          o.status !== "DELIVERED" &&
+          o.status !== "CANCELLED",
+      )
         ? prev
-        : (orderList[0]?.id ?? null),
+        : (activeOrder?.id ?? null),
     );
   }, []);
 
@@ -209,10 +218,13 @@ export function GenieWorkspace() {
         if (focusOrderId) {
           setSelectedOrderId(focusOrderId);
         } else {
+          const activeOrder = list.find(
+            (o) => o.status !== "DELIVERED" && o.status !== "CANCELLED",
+          );
           setSelectedOrderId((prev) =>
             prev && list.some((o) => o.id === prev)
               ? prev
-              : (list[0]?.id ?? null),
+              : (activeOrder?.id ?? null),
           );
         }
       } catch {
@@ -1106,6 +1118,7 @@ export function GenieWorkspace() {
               void handleSendMessage("Preview my cart");
             }}
             onCancelOrder={handleCancelOrder}
+            onDismissOrder={() => setSelectedOrderId(null)}
           />
         </>
       )}

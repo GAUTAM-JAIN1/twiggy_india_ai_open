@@ -66,6 +66,7 @@ function createVoiceSession(
   let fillerPlayed = false;
   let preload: AbortController | null = null;
   let toolTimer: ReturnType<typeof setTimeout> | undefined;
+  let resumeTimer: ReturnType<typeof setTimeout> | undefined;
   let noticeTimer: ReturnType<typeof setTimeout> | undefined;
   let meter: ReturnType<typeof setInterval> | undefined;
   const vad = new VadTracker();
@@ -197,6 +198,16 @@ function createVoiceSession(
     fillerDone = Promise.resolve();
   }
 
+  function scheduleResume() {
+    clearTimeout(resumeTimer);
+    resumeTimer = setTimeout(() => {
+      resumeTimer = undefined;
+      if (live && !waiting && !speech && !capture && !transcription && !fillerPlaying) {
+        void startRecording();
+      }
+    }, 300);
+  }
+
   function stopSpeech(naturalEnd = false) {
     const job = speech;
     speech = null;
@@ -220,7 +231,7 @@ function createVoiceSession(
       method: "POST",
       headers: { ...headers, "Content-Type": "application/json" },
       body: JSON.stringify({ text: text.slice(0, 1200) }),
-      signal,
+      signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
     });
     if (!response.ok) throw new Error("Speech unavailable");
     const data = await response.arrayBuffer();
@@ -244,16 +255,35 @@ function createVoiceSession(
     source.connect(ctx.destination);
     source.connect(outAnalyser);
     job.source = source;
+    const maxMs = Math.max(15000, Math.ceil((buffer.duration || 0) * 1000) + 3000);
     return new Promise<void>((resolve) => {
-      job.wake = resolve;
-      source.onended = () => resolve();
-      source.start();
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(watchdog);
+        if (job.wake === done) job.wake = undefined;
+        resolve();
+      };
+      const watchdog = setTimeout(done, maxMs);
+      job.wake = done;
+      source.onended = done;
+      try {
+        source.start();
+      } catch {
+        done();
+      }
     });
   }
 
   // Sentence-sized TTS requests, fetched one ahead, so the first audio starts early.
   async function speakText(text: string, after: Promise<void> = Promise.resolve()) {
-    if (!(live || readAloud) || !text.trim()) return;
+    if (!(live || readAloud) || !text.trim()) {
+      if (live) scheduleResume();
+      return;
+    }
+    clearTimeout(resumeTimer);
+    resumeTimer = undefined;
     discardMic();
     stopSpeech();
     const job: Speech = { abort: new AbortController(), source: null };
@@ -267,26 +297,40 @@ function createVoiceSession(
       audio[i].catch(() => {});
     };
     let next = 0;
+    let active = true;
     try {
+      const fillerGate = Promise.race([
+        after.catch(() => {}),
+        new Promise<void>((resolve) => setTimeout(resolve, 4000)),
+      ]);
       for (; next < chunks.length; next++) {
         prepare(next);
         prepare(next + 1);
-        const buffer = await audio[next];
-        await after;
-        if (speech !== job) return;
+        const buffer = await Promise.race([
+          audio[next],
+          new Promise<never>((_, reject) => setTimeout(() => reject(new Error("TTS timeout")), 15000)),
+        ]);
+        await fillerGate;
+        if (speech !== job) { active = false; return; }
         beginSpeaking();
         await playChunk(job, buffer);
-        if (speech !== job) return;
+        if (speech !== job) { active = false; return; }
       }
     } catch {
-      if (speech !== job) return;
+      if (speech !== job) { active = false; return; }
       beginSpeaking();
-      const spoken = await speakWithBrowserIndianVoice(chunks.slice(next).join(" "));
-      if (speech !== job) return;
+      const spoken = await Promise.race([
+        speakWithBrowserIndianVoice(chunks.slice(next).join(" ")),
+        new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 15000)),
+      ]);
+      if (speech !== job) { active = false; return; }
       if (!spoken) notice("Couldn’t play the voice reply.");
+    } finally {
+      if (active && speech === job) {
+        stopSpeech(true);
+        if (live) scheduleResume();
+      }
     }
-    stopSpeech(true);
-    if (live && performance.now() >= echoGuardUntil) void startRecording();
   }
 
   async function transcribe(blob: Blob) {
@@ -313,8 +357,11 @@ function createVoiceSession(
     transcription = null;
     update({ isTranscribing: false });
     if (text) submit(text, live);
-    else if (failed) notice("Couldn’t transcribe that. Please try again.");
-    else if (!live) notice("No speech detected. Please try again.");
+    else if (failed) {
+      notice("Couldn’t transcribe that. Please try again.");
+      if (live) scheduleResume();
+    } else if (!live) notice("No speech detected. Please try again.");
+    else scheduleResume();
   }
 
   function stopRecording() {
@@ -326,6 +373,8 @@ function createVoiceSession(
   async function startRecording(bargedIn = false) {
     if (capture || transcription || waiting || starting || fillerPlaying) return;
     if (!bargedIn && live && performance.now() < echoGuardUntil) return;
+    clearTimeout(resumeTimer);
+    resumeTimer = undefined;
     starting = true;
     stopSpeech(false);
     const id = generation;
@@ -379,6 +428,8 @@ function createVoiceSession(
     preload = null;
     filler = null;
     clearTimeout(noticeTimer);
+    clearTimeout(resumeTimer);
+    resumeTimer = undefined;
     stopFiller();
     stopSpeech(false);
     discardMic();
@@ -472,16 +523,28 @@ function createVoiceSession(
     beginTurn() {
       waiting = true;
       fillerPlayed = false;
+      clearTimeout(resumeTimer);
+      resumeTimer = undefined;
       stopFiller();
       discardMic();
       stopSpeech();
       return live;
     },
     finishTurn(text: string) {
-      waiting = false;
-      clearTimeout(toolTimer);
-      toolTimer = undefined;
-      void speakText(text, fillerDone);
+      try {
+        waiting = false;
+        clearTimeout(toolTimer);
+        toolTimer = undefined;
+        if ((live || readAloud) && text.trim()) {
+          void speakText(text, fillerDone);
+        } else {
+          stopFiller();
+          if (live) scheduleResume();
+        }
+      } catch {
+        stopFiller();
+        if (live) scheduleResume();
+      }
     },
     dispose() {
       stop();
