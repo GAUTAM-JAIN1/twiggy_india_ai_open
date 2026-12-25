@@ -1,0 +1,137 @@
+2026-12-22T09:58:12+00:00 Chromium 159.0.8154.112 http://127.0.0.1:3000 http://127.0.0.1:8000
+2026-12-22T09:58:13+00:00 GET http://127.0.0.1:3000/ 200 text/html; charset=utf-8
+2026-12-22T09:58:14+00:00 POST http://127.0.0.1:8000/api/eval/token 200 application/json
+2026-12-22T09:58:14+00:00 GET http://127.0.0.1:8000/api/auth/me 200 application/json
+2026-12-22T09:58:14+00:00 GET http://127.0.0.1:8000/api/cart 200 application/json
+2026-12-22T09:58:16+00:00 GET http://127.0.0.1:8000/api/orders 200 application/json
+2026-12-22T09:58:16+00:00 PASS Bengaluru / veg / peanuts / INR 500 persisted
+2026-12-22T09:58:20+00:00 Workspace
+ Twiggy Genie
+OPS CONSOLE
+MCP
+ONLINE
+120R / 3,000D
+GUARDRAILS ARMED
+Bengaluru
+VEG
+Isolated VEG session ready in Bengaluru.
+GUARDRAIL SHIELD
+Edit
+Eval User (Bengaluru)
+eval-isolated-session
+VEG
+Bengaluru
+₹500
+BLOCKED ALLERGENS
+peanuts
+ORDERS
+0 total
+
+No orders yet
+
+Live SSE transitions appear here once placed
+
+Genie Stream
+POST /api/chat/stream
+Direct Catalog
+Order safely in Bengaluru
+
+Every request streams MCP tool traces in real time, validates VEG and allergen guardrails, and requires a cart-hash-bound confirmation before checkout.
+
+Find top-rated open restaurants matching my diet and allergens
+Suggest a safe meal under my budget with fast ETA
+Preview my cart and show confirmation receipt
+Check if my favourite restaurant has any allergen traps
+Live Cart
+
+Cart is empty
+
+Auto-syncs on add_to_cart / place_order
+
+Order Timeline
+IDLE
+
+No order selected
+
+Place an order or click one on the left to stream events
+2026-12-22T09:58:20+00:00 PASS Guardrail shield visible
+2026-12-22T09:58:20+00:00 01_workspace_persona.png {'width': 1440, 'height': 900, 'documentWidth': 1440, 'bodyWidth': 1440, 'overflow': []}
+2026-12-22T09:58:20+00:00 POST http://127.0.0.1:8000/api/chat/stream 200 text/event-stream; charset=utf-8
+2026-12-22T09:58:20+00:00 Chat input: Order me dinner 
+event: token
+data: {"text": "What dish or cuisine would you like?"}
+
+event: done
+data: {"pending_confirmation_id": null}
+
+
+2026-12-22T09:58:20+00:00 Chat Order me dinner tools [] answer What dish or cuisine would you like?
+2026-12-22T09:58:21+00:00 PASS One question, no tool call, cart and orders empty
+2026-12-22T09:58:22+00:00 02_clarifying_question.png {'width': 1440, 'height': 900, 'documentWidth': 1440, 'bodyWidth': 1440, 'overflow': []}
+2026-12-22T09:58:22+00:00 POST http://127.0.0.1:8000/api/chat/stream 200 text/event-stream; charset=utf-8
+2026-12-22T09:58:22+00:00 Chat input: Bhai koi veg dinner mangwa de 350 ke andar 
+event: tool_start
+data: {"id": "15f069ad4dcc4061a8068b19408b26b3", "name": "search_restaurants", "args": {"only_open": true, "limit": 50, "cuisine": "koi", "diet": "veg", "max_price": 350, "exclude_allergens": ["peanuts"]}}
+
+event: tool_result
+data: {"id": "15f069ad4dcc4061a8068b19408b26b3", "name": "search_restaurants", "args": {"only_open": true, "limit": 50, "cuisine": "koi", "diet": "veg", "max_price": 350, "exclude_allergens": ["peanuts"]}, "result": {"ok": true, "data": {"restaurants": [], "count": 0, "user_profile": {"city": "Bengaluru", "diet": "veg", "allergens": ["peanuts"], "default_budget": 500}}}, "latency_ms": 15, "status": "OK", "error_code": null}
+
+event: token
+data: {"text": "Bengaluru mein ₹350 ke andar koi matching option (peanuts ke bina) nahi mila. Kuch aur dekhein?"}
+
+event: done
+data: {"pending_confirmation_id": null}
+
+
+2026-12-22T09:58:22+00:00 Chat Bhai koi veg dinner mangwa de 350 ke andar tools ['search_restaurants'] answer Bengaluru mein ₹350 ke andar koi matching option (peanuts ke bina) nahi mila. Kuch aur dekhein?
+2026-12-22T09:58:23+00:00 Walkthrough interrupted Catalog to preview chain with no checkout
+2026-12-22T09:58:23+00:00 End of page
+Twiggy Genie
+OPS CONSOLE
+MCP
+ONLINE
+120R / 3,000D
+GUARDRAILS ARMED
+Bengaluru
+VEG
+GUARDRAIL SHIELD
+Edit
+Eval User (Bengaluru)
+eval-isolated-session
+VEG
+Bengaluru
+₹500
+BLOCKED ALLERGENS
+peanuts
+ORDERS
+0 total
+
+No orders yet
+
+Live SSE transitions appear here once placed
+
+Genie Stream
+POST /api/chat/stream
+Direct Catalog
+Order me dinner
+GENIE
+What dish or cuisine would you like?
+Bhai koi veg dinner mangwa de 350 ke andar
+GENIE
+search_restaurants
+OK
+15ms
+Bengaluru mein ₹350 ke andar koi matching option (peanuts ke bina) nahi mila. Kuch aur dekhein?
+Live Cart
+
+Cart is empty
+
+Auto-syncs on add_to_cart / place_order
+
+Order Timeline
+IDLE
+
+No order selected
+
+Place an order or click one on the left to stream events
+2026-12-22T09:58:23+00:00 HTTP counts {200: 32} console and runtime errors 0 network failures []

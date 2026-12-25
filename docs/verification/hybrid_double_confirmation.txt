@@ -1,0 +1,26 @@
+2026-12-22T15:10:54+00:00 Chromium 159.0.8154.112 http://127.0.0.1:3000 http://127.0.0.1:8000
+2026-12-22T15:10:54+00:00 GET http://127.0.0.1:3000/ 200 text/html; charset=utf-8
+2026-12-22T15:10:55+00:00 POST http://127.0.0.1:8000/api/eval/token 200 application/json
+2026-12-22T15:10:55+00:00 GET http://127.0.0.1:8000/api/auth/me 200 application/json
+2026-12-22T15:10:55+00:00 GET http://127.0.0.1:8000/api/cart 200 application/json
+2026-12-22T15:10:55+00:00 GET http://127.0.0.1:8000/api/orders 200 application/json
+2026-12-22T15:10:55+00:00 GET http://127.0.0.1:8000/api/restaurants 200 application/json
+2026-12-22T15:10:55+00:00 GET http://127.0.0.1:8000/api/dishes/search 200 application/json
+2026-12-22T15:10:56+00:00 POST http://127.0.0.1:8000/api/cart/items 200 application/json
+2026-12-22T15:10:56+00:00 PATCH http://127.0.0.1:8000/api/cart/items/D0382 200 application/json
+2026-12-22T15:10:57+00:00 PATCH http://127.0.0.1:8000/api/cart/items/D0382 200 application/json
+2026-12-22T15:10:57+00:00 PATCH http://127.0.0.1:8000/api/cart/items/D0382 200 application/json
+2026-12-22T15:10:57+00:00 POST http://127.0.0.1:8000/api/chat/stream 200 text/event-stream; charset=utf-8
+2026-12-22T15:10:57+00:00 PASS High-value warning displayed
+2026-12-22T15:10:57+00:00 GET http://127.0.0.1:8000/api/cart 200 application/json
+2026-12-22T15:10:57+00:00 POST http://127.0.0.1:8000/api/chat/stream 200 text/event-stream; charset=utf-8
+2026-12-22T15:10:57+00:00 Chat click Confirm tools [] answer This is a high-value order of ₹2486. Please confirm once more.
+2026-12-22T15:10:58+00:00 PASS First confirmation did not place the order
+2026-12-22T15:10:58+00:00 POST http://127.0.0.1:8000/api/chat/stream 200 text/event-stream; charset=utf-8
+2026-12-22T15:10:58+00:00 Chat click Confirm tools ['place_order'] answer Your order is placed.
+2026-12-22T15:10:58+00:00 GET http://127.0.0.1:8000/api/orders 200 application/json
+2026-12-22T15:10:58+00:00 GET http://127.0.0.1:8000/api/orders/e8382e71-6951-47eb-a11d-bf35e9983b63/stream 200 text/event-stream; charset=utf-8
+2026-12-22T15:10:59+00:00 PASS Second confirmation placed one order
+2026-12-22T15:10:59+00:00 PASS No console errors or 5xx
+2026-12-22T15:10:59+00:00 HTTP counts {200: 33} console and runtime errors 0 network failures []
+2026-12-22T15:10:59+00:00 POST http://127.0.0.1:8000/api/orders/e8382e71-6951-47eb-a11d-bf35e9983b63/cancel 200 application/json

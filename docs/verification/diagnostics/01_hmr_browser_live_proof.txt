@@ -1,0 +1,18 @@
+2026-12-22T09:57:34+00:00 Chromium 159.0.8154.112 http://127.0.0.1:3000 http://127.0.0.1:8000
+2026-12-22T09:57:34+00:00 GET http://127.0.0.1:3000/ 200 text/html; charset=utf-8
+2026-12-22T09:57:34+00:00 console error WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=4FXKe0A84W9w1WbzJqHDq' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE
+2026-12-22T09:57:34+00:00 console error Failed to load resource: the server responded with a status of 404 (Not Found)
+2026-12-22T09:57:35+00:00 console error WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=4FXKe0A84W9w1WbzJqHDq' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE
+2026-12-22T09:57:36+00:00 console error WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=4FXKe0A84W9w1WbzJqHDq' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE
+2026-12-22T09:57:37+00:00 console error WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=4FXKe0A84W9w1WbzJqHDq' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE
+2026-12-22T09:57:38+00:00 console error WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=4FXKe0A84W9w1WbzJqHDq' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE
+2026-12-22T09:57:39+00:00 console error WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=4FXKe0A84W9w1WbzJqHDq' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE
+2026-12-22T09:57:44+00:00 console error WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=4FXKe0A84W9w1WbzJqHDq' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE
+2026-12-22T09:57:49+00:00 console error WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=4FXKe0A84W9w1WbzJqHDq' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE
+2026-12-22T09:57:50+00:00 Walkthrough interrupted Locator.wait_for: Timeout 16000ms exceeded.
+Call log:
+  - waiting for get_by_role("button", name=re.compile(r"Launch Isolated Session", re.IGNORECASE)).first to be visible
+
+2026-12-22T09:57:50+00:00 End of page
+INITIALIZING TWIGGY GENIE CONSOLE...
+2026-12-22T09:57:50+00:00 HTTP counts {200: 21} console and runtime errors 9 network failures []

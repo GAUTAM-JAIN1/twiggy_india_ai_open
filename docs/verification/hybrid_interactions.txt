@@ -1,0 +1,67 @@
+2026-12-22T15:10:13+00:00 Chromium 159.0.8154.112 http://127.0.0.1:3000 http://127.0.0.1:8000
+2026-12-22T15:10:13+00:00 GET http://127.0.0.1:3000/ 200 text/html; charset=utf-8
+2026-12-22T15:10:16+00:00 POST http://127.0.0.1:8000/api/eval/token 200 application/json
+2026-12-22T15:10:16+00:00 GET http://127.0.0.1:8000/api/auth/me 200 application/json
+2026-12-22T15:10:16+00:00 GET http://127.0.0.1:8000/api/orders 200 application/json
+2026-12-22T15:10:16+00:00 GET http://127.0.0.1:8000/api/cart 200 application/json
+2026-12-22T15:10:16+00:00 GET http://127.0.0.1:8000/api/restaurants 200 application/json
+2026-12-22T15:10:16+00:00 GET http://127.0.0.1:8000/api/dishes/search 200 application/json
+2026-12-22T15:10:18+00:00 POST http://127.0.0.1:8000/api/chat/stream 200 text/event-stream; charset=utf-8
+2026-12-22T15:10:18+00:00 Chat Order me dinner tools [] answer What dish or cuisine would you like?
+2026-12-22T15:10:19+00:00 PASS Clarification with no tool calls
+2026-12-22T15:10:19+00:00 POST http://127.0.0.1:8000/api/voice/tts 200 audio/mpeg
+2026-12-22T15:10:19+00:00 PASS Live TTS playback and audio analyser
+2026-12-22T15:10:20+00:00 GET http://127.0.0.1:8000/api/restaurants/R031/menu 200 application/json
+2026-12-22T15:10:20+00:00 POST http://127.0.0.1:8000/api/chat/stream 200 text/event-stream; charset=utf-8
+2026-12-22T15:10:21+00:00 Pin lookup Twiggy Genie
+Bengaluru · Veg · No Peanuts
+· ₹500
+MCP
+Order me dinner
+What dish or cuisine would you like?
+Check if Fruit Custard from Biryani Express 31. Does it fit my diet, allergies and budget? Do not add anything.
+search_restaurants
+23ms
+get_menu
+15ms
+Fruit Custard at Biryani Express 31 costs ₹124. It matches your diet and has no listed conflicts with your allergens.
+You · Bengaluru
+Biryani Express 31
+3D
+EXPLORING BENGALURU
+Live Cart
+No items yet
+Browse Menu
+2026-12-22T15:10:21+00:00 PASS Pin menu check without cart mutation
+2026-12-22T15:10:21+00:00 GET http://127.0.0.1:3000/ 200 text/html; charset=utf-8
+2026-12-22T15:10:21+00:00 GET http://127.0.0.1:8000/api/auth/me 200 application/json
+2026-12-22T15:10:21+00:00 GET http://127.0.0.1:8000/api/orders 200 application/json
+2026-12-22T15:10:21+00:00 GET http://127.0.0.1:8000/api/cart 200 application/json
+2026-12-22T15:10:21+00:00 GET http://127.0.0.1:8000/api/dishes/search 200 application/json
+2026-12-22T15:10:21+00:00 GET http://127.0.0.1:8000/api/restaurants 200 application/json
+2026-12-22T15:10:21+00:00 GET http://127.0.0.1:8000/api/restaurants/R031/menu 200 application/json
+2026-12-22T15:10:21+00:00 POST http://127.0.0.1:8000/api/chat/stream 200 text/event-stream; charset=utf-8
+2026-12-22T15:10:22+00:00 Peanut check Twiggy Genie
+Bengaluru · Veg · No Peanuts
+· ₹500
+MCP
+Check if Peanut Chikki from Biryani Express 31. Does it fit my diet, allergies and budget? Do not add anything.
+search_restaurants
+13ms
+search_restaurants
+15ms
+get_menu
+15ms
+Guardrail blocked
+
+Peanut Chikki at Biryani Express 31 costs ₹124. It contains peanuts, which you listed as an allergen.
+
+You · Bengaluru
+3D
+EXPLORING BENGALURU
+Live Cart
+No items yet
+Browse Menu
+2026-12-22T15:10:22+00:00 PASS Peanut safety check without cart mutation
+2026-12-22T15:10:22+00:00 PASS No console errors or 5xx
+2026-12-22T15:10:22+00:00 HTTP counts {200: 66, 206: 1} console and runtime errors 0 network failures []

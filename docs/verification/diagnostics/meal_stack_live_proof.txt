@@ -1,0 +1,13 @@
+2026-12-22T09:59:25+00:00 PostgreSQL on localhost:55432 16.16
+restaurants 120 official IDs match: True normalized field differences: 0 []
+dishes 3000 official IDs match: True normalized field differences: 0 []
+Official dataset verified, simulator enabled, stage interval 15.0 s
+2026-12-22T09:59:27+00:00 starting uvicorn ['uvicorn', 'app.main:app', '--app-dir', 'backend', '--host', '127.0.0.1', '--port', '8000']
+2026-12-22T09:59:31+00:00 http://127.0.0.1:8000/health 200 {'status': 'ok', 'service': 'Twiggy Genie', 'restaurants': 120, 'dishes': 3000, 'mcp_endpoint': '/mcp'}
+2026-12-22T09:59:31+00:00 starting next ['npm.cmd', '--prefix', 'frontend', 'run', 'dev', '--', '--port', '3000']
+2026-12-22T09:59:33+00:00 http://127.0.0.1:3000 200 ['Twiggy Genie — AI Ordering Console']
+2026-12-22T09:59:33+00:00 ready LLM groq
+2026-12-22T10:01:16+00:00 stopped process tree 22540 0
+2026-12-22T10:01:16+00:00 stopped process tree 24120 0
+2026-12-22T10:01:16+00:00 port 3000 closed True
+2026-12-22T10:01:17+00:00 port 8000 closed True

@@ -1,0 +1,7 @@
+2026-12-22T14:26:15.514815+00:00 http://127.0.0.1:8000
+Configured: {'GROQ_API_KEY': True, 'DEEPGRAM_API_KEY': True, 'ELEVENLABS_API_KEY': True}
+POST /api/voice/tts {"text": "Bhai ek veg biryani mangwa de 350 ke andar"}
+HTTP 200 X-TTS-Provider: elevenlabs Content-Type: audio/mpeg elapsed_ms: 511.332 bytes: 48526
+MP3 SHA256: ce9a9f7d1ae2d750d37b0b751b4b031b57c10faac285df3f28dc9e44e4f9ec40
+POST /api/voice/stt sample_tts.mp3 HTTP 200 elapsed_ms: 1680.8129999999999
+{"transcript":"भाई एक वेग बिरयानी मांगवा दे तीन सौ पचास के अंदर.","latency_ms":1669}

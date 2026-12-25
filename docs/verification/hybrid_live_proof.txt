@@ -1,0 +1,41 @@
+2026-12-22T15:10:03+00:00 Chromium 159.0.8154.112 http://127.0.0.1:3000 http://127.0.0.1:8000
+2026-12-22T15:10:03+00:00 GET http://127.0.0.1:3000/ 200 text/html; charset=utf-8
+2026-12-22T15:10:06+00:00 POST http://127.0.0.1:8000/api/eval/token 200 application/json
+2026-12-22T15:10:06+00:00 GET http://127.0.0.1:8000/api/auth/me 200 application/json
+2026-12-22T15:10:06+00:00 GET http://127.0.0.1:8000/api/orders 200 application/json
+2026-12-22T15:10:06+00:00 GET http://127.0.0.1:8000/api/cart 200 application/json
+2026-12-22T15:10:06+00:00 GET http://127.0.0.1:8000/api/dishes/search 200 application/json
+2026-12-22T15:10:06+00:00 GET http://127.0.0.1:8000/api/restaurants 200 application/json
+2026-12-22T15:10:08+00:00 PASS Both WebGL scenes mounted
+2026-12-22T15:10:08+00:00 PASS Empty cart
+2026-12-22T15:10:08+00:00 PASS Authenticated MCP tools/list returned eight tools
+2026-12-22T15:10:08+00:00 01_hybrid_idle.png {'width': 1440, 'height': 900, 'documentWidth': 1440, 'bodyWidth': 1440, 'overflow': []}
+2026-12-22T15:10:09+00:00 POST http://127.0.0.1:8000/api/chat/stream 200 text/event-stream; charset=utf-8
+2026-12-22T15:10:11+00:00 Chat Bhai koi veg dinner mangwa de 350 ke andar tools ['search_restaurants', 'get_menu', 'add_to_cart', 'preview_order'] answer ₹339 ka order confirm karun?
+2026-12-22T15:10:11+00:00 GET http://127.0.0.1:8000/api/cart 200 application/json
+2026-12-22T15:10:12+00:00 PASS Full tool chain
+2026-12-22T15:10:12+00:00 PASS Cart matches preview and budget
+2026-12-22T15:10:12+00:00 PASS Trace, JSON and receipt countdown visible
+2026-12-22T15:10:12+00:00 02_hybrid_order_preview.png {'width': 1440, 'height': 900, 'documentWidth': 1440, 'bodyWidth': 1440, 'overflow': []}
+2026-12-22T15:10:13+00:00 POST http://127.0.0.1:8000/api/chat/stream 200 text/event-stream; charset=utf-8
+2026-12-22T15:10:13+00:00 GET http://127.0.0.1:8000/api/orders 200 application/json
+2026-12-22T15:10:13+00:00 Chat click Confirm tools ['place_order'] answer Order place ho gaya!
+2026-12-22T15:10:13+00:00 GET http://127.0.0.1:8000/api/orders/64a8f384-00da-45db-946f-6b4d9dc7fe33/stream 200 text/event-stream; charset=utf-8
+2026-12-22T15:10:14+00:00 PASS Confirmed matching ID
+2026-12-22T15:10:14+00:00 POST http://127.0.0.1:8000/api/chat/stream 200 text/event-stream; charset=utf-8
+2026-12-22T15:10:14+00:00 Chat Order Peanut Chikki (Large) from Dosa Junction 7 tools ['search_restaurants', 'get_menu', 'add_to_cart'] answer Peanut Chikki (Large): Blocked because of your listed allergens (peanuts).
+2026-12-22T15:10:16+00:00 PASS Peanut refusal and cart unchanged
+2026-12-22T15:10:49+00:00 03_hybrid_guardrail_and_sse.png {'width': 1440, 'height': 900, 'documentWidth': 1440, 'bodyWidth': 1440, 'overflow': []}
+2026-12-22T15:10:55+00:00 PASS All five delivery milestones
+2026-12-22T15:10:55+00:00 PASS 3D City mobile width OK
+2026-12-22T15:10:56+00:00 hybrid_mobile_city.png {'width': 390, 'height': 844, 'documentWidth': 390, 'bodyWidth': 390, 'overflow': []}
+2026-12-22T15:10:56+00:00 PASS Genie Chat mobile width OK
+2026-12-22T15:10:57+00:00 GET http://127.0.0.1:3000/ 200 text/html; charset=utf-8
+2026-12-22T15:10:57+00:00 GET http://127.0.0.1:8000/api/auth/me 200 application/json
+2026-12-22T15:10:57+00:00 GET http://127.0.0.1:8000/api/cart 200 application/json
+2026-12-22T15:10:57+00:00 GET http://127.0.0.1:8000/api/orders 200 application/json
+2026-12-22T15:10:57+00:00 GET http://127.0.0.1:8000/api/dishes/search 200 application/json
+2026-12-22T15:10:57+00:00 GET http://127.0.0.1:8000/api/restaurants 200 application/json
+2026-12-22T15:10:58+00:00 04_hybrid_mobile.png {'width': 390, 'height': 844, 'documentWidth': 390, 'bodyWidth': 390, 'overflow': []}
+2026-12-22T15:10:59+00:00 PASS Zero console errors, uncaught errors or HTTP 5xx
+2026-12-22T15:10:59+00:00 HTTP counts {200: 69} console and runtime errors 0 network failures []

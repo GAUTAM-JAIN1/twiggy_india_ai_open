@@ -1,0 +1,29 @@
+2026-12-22T15:10:42+00:00 Chromium 159.0.8154.112 http://127.0.0.1:3000 http://127.0.0.1:8000
+2026-12-22T15:10:42+00:00 GET http://127.0.0.1:3000/ 200 text/html; charset=utf-8
+2026-12-22T15:10:43+00:00 POST http://127.0.0.1:8000/api/eval/token 200 application/json
+2026-12-22T15:10:43+00:00 GET http://127.0.0.1:8000/api/auth/me 200 application/json
+2026-12-22T15:10:43+00:00 GET http://127.0.0.1:8000/api/cart 200 application/json
+2026-12-22T15:10:43+00:00 GET http://127.0.0.1:8000/api/orders 200 application/json
+2026-12-22T15:10:44+00:00 GET http://127.0.0.1:8000/api/restaurants 200 application/json
+2026-12-22T15:10:44+00:00 GET http://127.0.0.1:8000/api/dishes/search 200 application/json
+2026-12-22T15:10:44+00:00 PASS WebGL disabled, accessible restaurant list fallback
+2026-12-22T15:10:44+00:00 GET http://127.0.0.1:8000/api/restaurants/R031/menu 200 application/json
+2026-12-22T15:10:44+00:00 POST http://127.0.0.1:8000/api/cart/items 200 application/json
+2026-12-22T15:10:45+00:00 PATCH http://127.0.0.1:8000/api/cart/items/D1354 200 application/json
+2026-12-22T15:10:45+00:00 PASS Direct menu selection and quantity increase
+2026-12-22T15:10:45+00:00 PATCH http://127.0.0.1:8000/api/cart/items/D1354 200 application/json
+2026-12-22T15:10:46+00:00 PASS Quantity decrease
+2026-12-22T15:10:46+00:00 POST http://127.0.0.1:8000/api/chat/stream 200 text/event-stream; charset=utf-8
+2026-12-22T15:10:46+00:00 GET http://127.0.0.1:8000/api/cart 200 application/json
+2026-12-22T15:10:46+00:00 POST http://127.0.0.1:8000/api/chat/stream 200 text/event-stream; charset=utf-8
+2026-12-22T15:10:46+00:00 Chat click Confirm tools ['place_order'] answer Your order is placed.
+2026-12-22T15:10:46+00:00 GET http://127.0.0.1:8000/api/orders 200 application/json
+2026-12-22T15:10:46+00:00 GET http://127.0.0.1:8000/api/orders/6fba803b-e02a-427e-8436-09bc97ff9e00/stream 200 text/event-stream; charset=utf-8
+2026-12-22T15:10:47+00:00 POST http://127.0.0.1:8000/api/orders/6fba803b-e02a-427e-8436-09bc97ff9e00/cancel 200 application/json
+2026-12-22T15:10:47+00:00 GET http://127.0.0.1:8000/api/restaurants/R055/menu 200 application/json
+2026-12-22T15:10:47+00:00 POST http://127.0.0.1:8000/api/cart/items 200 application/json
+2026-12-22T15:10:47+00:00 POST http://127.0.0.1:8000/api/chat/stream 200 text/event-stream; charset=utf-8
+2026-12-22T15:10:47+00:00 GET http://127.0.0.1:8000/api/cart 200 application/json
+2026-12-22T15:10:47+00:00 PASS Cancel and reorder require a fresh preview
+2026-12-22T15:10:47+00:00 PASS No console errors or 5xx
+2026-12-22T15:10:47+00:00 HTTP counts {200: 39} console and runtime errors 0 network failures []

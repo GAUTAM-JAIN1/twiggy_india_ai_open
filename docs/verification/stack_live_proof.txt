@@ -1,0 +1,14 @@
+2026-12-22T14:23:34+00:00 PostgreSQL on localhost:55432 16.16
+restaurants 120 official IDs match: True normalized field differences: 0 []
+dishes 3000 official IDs match: True normalized field differences: 0 []
+Official dataset verified, simulator enabled, stage interval 15.0 s
+2026-12-22T14:23:37+00:00 starting uvicorn ['uvicorn', 'app.main:app', '--app-dir', 'backend', '--host', '127.0.0.1', '--port', '8000']
+2026-12-22T14:23:45+00:00 http://127.0.0.1:8000/health 200 {'status': 'ok', 'service': 'Twiggy Genie', 'restaurants': 120, 'dishes': 3000, 'mcp_endpoint': '/mcp'}
+2026-12-22T14:23:45+00:00 starting next ['npm.cmd', '--prefix', 'frontend', 'run', 'dev', '--', '--port', '3000']
+2026-12-22T14:23:56+00:00 http://127.0.0.1:3000 200 ['Twiggy Genie — AI Ordering Console']
+2026-12-22T14:23:56+00:00 ready LLM groq
+2026-12-22T14:27:44+00:00 stopped process tree 13332 0
+2026-12-22T14:27:44+00:00 stopped process tree 26592 0
+2026-12-22T14:27:44+00:00 port 3000 closed True
+2026-12-22T14:27:45+00:00 port 8000 closed True
+PostgreSQL stopped. Docker Desktop restored to its initial stopped state.
