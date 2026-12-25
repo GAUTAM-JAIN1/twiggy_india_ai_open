@@ -1,7 +1,9 @@
 """OpenAI-compatible streaming transport for native tool calls."""
 
 import asyncio
+import hashlib
 import json
+import logging
 import math
 import random
 import time
@@ -14,13 +16,19 @@ from openai import APIConnectionError, APIError, APIStatusError, APITimeoutError
 from app.config import get_settings
 from app.mcp_server import ARGUMENTS, TOOLS
 
+logger = logging.getLogger(__name__)
+
 # The eval runner opts in per request. Mutable records follow the ASGI task
 # context, including final chunks with usage but no text or tool choices.
 usage_log: ContextVar[list[dict] | None] = ContextVar("usage_log", default=None)
 
 TURN_TIMEOUT_SECONDS = 110
+DEFAULT_GROQ_429_COOLDOWN_SECONDS = 60.0
+MAX_WAIT_ALL_KEYS_COOLDOWN_SECONDS = 10.0
 # Honor long provider cooldowns across turns without tying up a chat session.
+# Groq keys are tracked per SHA-256 key fingerprint so raw keys never sit in this map.
 _retry_at: dict[tuple[str, str], float] = {}
+_groq_rr_index = 0
 
 PROVIDERS = {
     "groq": ("https://api.groq.com/openai/v1", "openai/gpt-oss-20b"),
@@ -33,12 +41,76 @@ class ModelUnavailable(Exception):
     pass
 
 
+def _groq_key_id(api_key: str) -> str:
+    return hashlib.sha256(api_key.encode("utf-8")).hexdigest()[:12]
+
+
+def reset_groq_key_state() -> None:
+    """Clear in-memory Groq rotation index and cooldown state (used by tests)."""
+    global _groq_rr_index
+    _groq_rr_index = 0
+    _retry_at.clear()
+
+
+def _parse_retry_after(retry_after: str | None, default: float = DEFAULT_GROQ_429_COOLDOWN_SECONDS) -> float:
+    """Parse Retry-After header (seconds or HTTP date) with a positive default fallback."""
+    if retry_after:
+        try:
+            value = float(retry_after)
+        except ValueError:
+            try:
+                value = parsedate_to_datetime(retry_after).timestamp() - time.time()
+            except (ValueError, TypeError, OverflowError):
+                value = 0.0
+        if math.isfinite(value) and value > 0:
+            return value
+    return default
+
+
+def _pick_groq_key(
+    keys: list[str],
+    *,
+    exclude: set[str] | None = None,
+    advance: bool = True,
+) -> tuple[str | None, float]:
+    """Select the next non-cooled Groq API key via round-robin.
+
+    Returns (api_key, 0.0) when a healthy key is available, or (None, shortest_remaining_s)
+    when every configured key is either on cooldown or excluded.
+    """
+    global _groq_rr_index
+    if not keys:
+        return None, 0.0
+    now = time.monotonic()
+    excluded = exclude or set()
+    n = len(keys)
+    start = _groq_rr_index % n
+    for offset in range(n):
+        idx = (start + offset) % n
+        candidate = keys[idx]
+        if candidate in excluded:
+            continue
+        if _retry_at.get(("groq", _groq_key_id(candidate)), 0.0) <= now:
+            if advance:
+                _groq_rr_index = (idx + 1) % n
+            return candidate, 0.0
+    shortest = min(max(0.0, _retry_at.get(("groq", _groq_key_id(k)), 0.0) - now) for k in keys)
+    return None, shortest
+
+
 def connect():
     cfg = get_settings()
     url, default = PROVIDERS[cfg.llm_provider]
-    key = getattr(cfg, f"{cfg.llm_provider}_api_key")
-    if not key:
-        raise ModelUnavailable(f"Configure {cfg.llm_provider.upper()}_API_KEY to use Genie.")
+    if cfg.llm_provider == "groq":
+        keys = cfg.groq_api_key_list()
+        if not keys:
+            raise ModelUnavailable("Configure GROQ_API_KEY or GROQ_API_KEYS to use Genie.")
+        selected, _ = _pick_groq_key(keys, advance=False)
+        key = selected or keys[0]
+    else:
+        key = getattr(cfg, f"{cfg.llm_provider}_api_key")
+        if not key:
+            raise ModelUnavailable(f"Configure {cfg.llm_provider.upper()}_API_KEY to use Genie.")
     return AsyncOpenAI(api_key=key, base_url=url, timeout=25, max_retries=0), cfg.llm_model or default
 
 
@@ -59,6 +131,116 @@ def _retry_delay(attempt: int, retry_after: str | None) -> float:
 
 async def _open_stream(client, options, record):
     # Own the retry budget here. Once streaming starts, never replay a partial turn.
+    provider = record["provider"]
+    if provider == "groq":
+        groq_keys = get_settings().groq_api_key_list()
+        if len(groq_keys) > 1:
+            return await _open_groq_stream(client, options, record, groq_keys)
+    return await _open_single_key_stream(client, options, record)
+
+
+async def _open_groq_stream(client, options, record, keys: list[str]):
+    deadline = time.monotonic() + TURN_TIMEOUT_SECONDS
+    transient_retries = 0
+    rate_limit_retries = 0
+    waited_all_cooldown = False
+    tried_on_429: set[str] = set()
+
+    active_key, shortest = _pick_groq_key(keys)
+    if active_key is None:
+        if shortest <= MAX_WAIT_ALL_KEYS_COOLDOWN_SECONDS and time.monotonic() + shortest < deadline:
+            waited_all_cooldown = True
+            await asyncio.sleep(shortest)
+            active_key, shortest = _pick_groq_key(keys)
+        if active_key is None:
+            raise ModelUnavailable(
+                f"Provider quota exhausted (HTTP 429). Retry in {max(1, math.ceil(shortest))} seconds."
+            )
+
+    while True:
+        current_api_key = getattr(client, "api_key", None)
+        if current_api_key == active_key or not hasattr(client, "with_options"):
+            req_client = client
+        else:
+            req_client = client.with_options(api_key=active_key)
+        try:
+            return await req_client.chat.completions.create(**options)
+        except (APIConnectionError, APITimeoutError) as exc:
+            if transient_retries < 2:
+                delay = 0.4 * (2**transient_retries) + random.uniform(0, 0.25)
+                if time.monotonic() + delay < deadline:
+                    transient_retries += 1
+                    await asyncio.sleep(delay)
+                    continue
+            raise ModelUnavailable(
+                "Model connection failed. Please try again."
+            ) from exc
+        except APIStatusError as exc:
+            if exc.status_code == 429:
+                cooldown = _parse_retry_after(exc.response.headers.get("retry-after"))
+                key_id = _groq_key_id(active_key)
+                _retry_at[("groq", key_id)] = time.monotonic() + cooldown
+                tried_on_429.add(active_key)
+                next_key, _ = _pick_groq_key(keys, exclude=tried_on_429)
+                if next_key is not None:
+                    rate_limit_retries += 1
+                    record["rate_limit_retries"] = rate_limit_retries
+                    logger.warning(
+                        "Groq key %s hit HTTP 429 (cooldown %.0fs); rotating immediately.",
+                        key_id,
+                        cooldown,
+                    )
+                    active_key = next_key
+                    continue
+                now = time.monotonic()
+                shortest_all = min(
+                    max(0.0, _retry_at.get(("groq", _groq_key_id(k)), 0.0) - now) for k in keys
+                )
+                if (
+                    not waited_all_cooldown
+                    and shortest_all <= MAX_WAIT_ALL_KEYS_COOLDOWN_SECONDS
+                    and now + shortest_all < deadline
+                ):
+                    waited_all_cooldown = True
+                    tried_on_429.clear()
+                    await asyncio.sleep(shortest_all)
+                    next_key, shortest_after = _pick_groq_key(keys)
+                    if next_key is not None:
+                        rate_limit_retries += 1
+                        record["rate_limit_retries"] = rate_limit_retries
+                        active_key = next_key
+                        continue
+                    shortest_all = shortest_after
+                raise ModelUnavailable(
+                    f"Provider quota exhausted (HTTP 429). Retry in {max(1, math.ceil(shortest_all))} seconds."
+                ) from exc
+            if exc.status_code in {500, 502, 503, 504} and transient_retries < 2:
+                delay = 0.4 * (2**transient_retries) + random.uniform(0, 0.25)
+                if time.monotonic() + delay < deadline:
+                    transient_retries += 1
+                    await asyncio.sleep(delay)
+                    continue
+            if exc.status_code in {400, 422}:
+                if exc.code == "tool_use_failed":
+                    raise
+                error = str(exc).lower().replace(" ", "_")
+                if "reasoning_effort" in options and "reasoning_effort" in error:
+                    del options["reasoning_effort"]
+                    continue
+                if "max_tokens" in options and "max_tokens" in error:
+                    del options["max_tokens"]
+                    continue
+                if "stream_options" in options and (
+                    "stream_options" in error or "include_usage" in error
+                ):
+                    del options["stream_options"]
+                    continue
+            raise ModelUnavailable(
+                f"Model request failed (HTTP {exc.status_code}). Please try again."
+            ) from exc
+
+
+async def _open_single_key_stream(client, options, record):
     key = (record["provider"], record["model"])
     remaining = _retry_at.get(key, 0) - time.monotonic()
     if remaining > 0:

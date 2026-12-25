@@ -9,3 +9,11 @@
 !data/official/
 !data/official/*.json
 !data/official/*.csv
+!backend/ml/
+!backend/ml/data/
+!backend/ml/**/*.py
+!backend/ml/*.json
+!backend/alembic.ini
+!backend/alembic/
+!backend/alembic/**/*.py
+!backend/alembic/*.mako

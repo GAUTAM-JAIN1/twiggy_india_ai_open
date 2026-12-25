@@ -46,6 +46,7 @@ class Settings(BaseSettings):
     llm_input_usd_per_million: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     llm_output_usd_per_million: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     groq_api_key: str = ""
+    groq_api_keys: str = Field(default="", repr=False)
     gemini_api_key: str = ""
     openrouter_api_key: str = ""
     deepgram_api_key: str = ""
@@ -88,6 +89,19 @@ class Settings(BaseSettings):
 
     def resolved_intents_path(self) -> Path:
         return BASE_DIR / self.intents_data_path
+
+    def groq_api_key_list(self) -> list[str]:
+        """Return deduplicated Groq API keys from GROQ_API_KEYS (falling back to GROQ_API_KEY)."""
+        raw_items = [k.strip() for k in self.groq_api_keys.split(",") if k.strip()]
+        if not raw_items and self.groq_api_key.strip():
+            raw_items = [self.groq_api_key.strip()]
+        seen: set[str] = set()
+        result: list[str] = []
+        for key in raw_items:
+            if key not in seen:
+                seen.add(key)
+                result.append(key)
+        return result
 
     def cors_origin_list(self) -> list[str]:
         raw = self.cors_origins.strip()
