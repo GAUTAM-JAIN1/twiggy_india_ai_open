@@ -13,6 +13,8 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 
 from app.api.auth import router as auth_router
 from app.api.chat import router as chat_router
+from app.api.groups import router as groups_router
+from app.api.picks import router as picks_router
 from app.api.voice import router as voice_router
 from app.api.commerce import router as commerce_router
 from app.api.eval import router as eval_router
@@ -170,6 +172,8 @@ def create_app() -> FastAPI:
     )
 
     app.include_router(auth_router)
+    app.include_router(groups_router)
+    app.include_router(picks_router)
     app.include_router(chat_router)
     app.include_router(voice_router)
     app.include_router(eval_router)
