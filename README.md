@@ -1,5 +1,9 @@
 # Twiggy Genie
 
+[Live Genie](https://mytwiggy.vercel.app/) · [Commerce API](https://my-twiggy.onrender.com/docs) · [Health](https://my-twiggy.onrender.com/health)
+
+For the hosted demo, request a test token with `POST https://my-twiggy.onrender.com/api/eval/token` and use it as a bearer token at `https://my-twiggy.onrender.com/mcp` (Streamable HTTP). The first request can take longer while the server starts.
+
 Order Indian food in English or Hinglish through a web chat or an MCP client. Inspect every tool call, change a cart, approve an itemized receipt and watch the simulated order progress.
 
 [Architecture and judge questions](ARCHITECTURE.md) · [Eval results](#eval-results) · [MCP clients](#connecting-real-mcp-clients) · [OpenAPI](http://localhost:8000/docs)
@@ -36,11 +40,14 @@ Use Python 3.11+, Node.js 22+ and a local PostgreSQL instance or Neon. The comma
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r backend/requirements.txt
+python backend/ml/train_models.py
 test -f .env || cp .env.example .env
 docker compose up -d --wait postgres
 python backend/scripts/seed.py --reset
 python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
 ```
+
+Local tests use the two trained model files under `backend/ml/artifacts/`. The Docker build trains them automatically. From `backend/`, run `python -m pytest -q tests/test_ordering_regressions.py` to check the live QA transcripts against a temporary database.
 
 For **Neon**, set `DATABASE_URL` to the PostgreSQL connection string and skip Docker. For local Compose, keep `TWIGGY_POSTGRES_PORT` and the port in `DATABASE_URL` in sync. The template uses 5432. If that port is busy, change both settings to a free port.
 
