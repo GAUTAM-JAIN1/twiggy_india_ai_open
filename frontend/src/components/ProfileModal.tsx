@@ -184,6 +184,9 @@ export function ProfileModal({
             )}
           </div>
         )}
+        {!user && typeof window !== "undefined" && location.hash.startsWith("#group=") && (
+          <div className="px-5 py-2 text-sm">Group invite · Choose your food preferences below or sign in to join.</div>
+        )}
         {/* Tabs */}
         <div className="flex border-b border-[#eae1d5] bg-[#faf6f0]/50 px-5">
           {availableTabs.map((t) => (

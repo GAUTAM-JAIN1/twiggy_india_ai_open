@@ -37,6 +37,8 @@ import type {
 } from "@/lib/types";
 import { useOrderStream } from "@/hooks/useOrderStream";
 import { useVoice } from "@/hooks/useVoice";
+import { GroupCart, inviteCode } from "./GroupCart";
+import { CityPick } from "./CityPick";
 import { ChatPane } from "./ChatPane";
 
 import { ProfileModal } from "./ProfileModal";
@@ -116,6 +118,13 @@ function classifyToolStatus(payload: unknown): {
 export function GenieWorkspace() {
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<UserProfile | null>(null);
+  const [groupOpen, setGroupOpen] = useState(false);
+  useEffect(() => {
+    function checkGroup() { if (inviteCode()) setGroupOpen(true); }
+    checkGroup();
+    window.addEventListener("hashchange", checkGroup);
+    return () => window.removeEventListener("hashchange", checkGroup);
+  }, []);
   const [bootstrapping, setBootstrapping] = useState(true);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
 
@@ -1044,7 +1053,17 @@ export function GenieWorkspace() {
       {!user && <WelcomeCity />}
       {user && token && (
         <>
+          {groupOpen && !profileModalOpen && <GroupCart key={"group-" + user.id} user={user} token={token}
+            restaurants={quickRestaurants} close={() => setGroupOpen(false)}
+            transfer={(next) => {
+              invalidatePreview();
+              setCart(next);
+              setGroupOpen(false);
+              setMobilePane("chat");
+              void handleSendMessage("Preview my cart");
+            }}/>}
           <TopBar
+            onGroup={() => { voice.stop(); setGroupOpen(true); }}
             key={user.id}
             onHome={resetHome}
             user={user}
@@ -1083,6 +1102,8 @@ export function GenieWorkspace() {
             user={user}
             messages={messages}
             sending={sending || cartMutating || checkingMenu}
+            welcomeExtra={!cart.item_count && <CityPick key={user.id + homeVersion} token={token}
+              busy={busy} add={dish => void handleQuickAddDish(dish)} />}
             onPeanut={() => void checkMenu()}
             voice={voice}
             cartHash={cart.cart_hash}

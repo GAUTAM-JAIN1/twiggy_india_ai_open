@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronDown, Copy, History, ShieldCheck, X } from "lucide-react";
+import { ChevronDown, Copy, History, Users, ShieldCheck, X } from "lucide-react";
 import { API_BASE_URL } from "@/lib/api";
 import { DIET_META, formatINR, ORDER_STATUS_META } from "@/lib/format";
 import type { OrderResponse, UserProfile } from "@/lib/types";
@@ -30,7 +30,7 @@ export function Sheet({
       ref={ref}
       aria-label={title}
       className={"sheet " + kind}
-      onCancel={close}
+      onCancel={(e) => { e.preventDefault(); close(); }}
       onClick={(e) => {
         if (e.target === ref.current) close();
       }}
@@ -145,6 +145,7 @@ interface Props {
   onSelect: (order: OrderResponse) => void;
   onReorder: (order: OrderResponse) => void;
   busy: boolean;
+  onGroup: () => void;
   onProfile: () => void;
   onHome: () => void;
   activeCount: number;
@@ -158,6 +159,7 @@ export function TopBar({
   onSelect,
   onReorder,
   busy,
+  onGroup,
   onProfile,
   onHome,
   activeCount,
@@ -239,6 +241,9 @@ export function TopBar({
         <span>{safety}</span>
         <b>· {formatINR(user.default_budget)}</b>
         <ChevronDown />
+      </button>
+      <button className="icon groupLaunch" title="Group order" aria-label="Group order" disabled={busy} onClick={onGroup}>
+        <Users/><span>Group</span>
       </button>
       <button
         className="icon history"

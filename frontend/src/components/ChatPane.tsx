@@ -82,6 +82,7 @@ function ChatText({ text }: { text: string }) {
   return <>{blocks}</>;
 }
 interface Props {
+  welcomeExtra: React.ReactNode;
   user: UserProfile;
   messages: ChatMessage[];
   sending: boolean;
@@ -111,6 +112,7 @@ function refusal(message: ChatMessage) {
     return message.content;
 }
 export function ChatPane({
+  welcomeExtra,
   user,
   messages,
   sending,
@@ -206,6 +208,7 @@ export function ChatPane({
               </button>
             ))}
           </div>
+          {welcomeExtra}
         </section>
       ) : (
         <div

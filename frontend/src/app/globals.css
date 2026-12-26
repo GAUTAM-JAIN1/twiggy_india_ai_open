@@ -1300,3 +1300,46 @@ pre {
     min-width: 92px;
   }
 }
+
+/* Shared cart and the city-specific welcome suggestion */
+.topbar .groupLaunch {width:auto; padding:0 11px; gap:5px; color:#b53d0d; font-size:12px; font-weight:650}
+.groupLaunch svg {width:17px}
+.cityPick,.groupIntro,.groupDish,.invite {display:flex; align-items:center; gap:10px}
+.cityPick {max-width:366px;margin:18px auto 0;text-align:left;padding:12px 14px;border-radius:18px;background:#fffdf9;border:1px solid var(--edge);justify-content:space-between;font-size:14px}
+.cityPick small,.groupSheet small {display:block;color:#715f52;line-height:1.45;font-size:12px}
+.cityPick a {text-decoration:underline}
+.cityPick button {padding:9px 11px; flex-shrink:0; background:#ffede2; color:#a83105; border-radius:16px; font-weight:700}
+.groupSheet {width:min(460px,100%);font-size:14px}
+.groupSheet section {padding:20px}
+.groupSheet label {font-weight:600;display:grid;gap:6px}
+.groupSheet input,.groupSheet select {min-width:0;width:100%; padding:11px 12px; background:white; border:1px solid var(--edge);border-radius:12px;font:inherit}
+.groupIntro {font-size:16px;color:#a83105}
+.groupIntro small {margin-left:auto}
+.groupSheet .secondary {white-space:nowrap}
+.groupSheet [role=alert] {position:sticky;top:8px;padding:12px;background:#fff0e6;border:1px solid #f7d2bc;border-radius:12px;color:#8f2908;z-index:2}
+.groupSheet .groupBill {display:grid;gap:12px;background:white;border-radius:20px;padding:16px;border:1px solid var(--edge)}
+.groupMember,.groupDish {border-top:1px solid var(--edge);padding-top:10px;overflow-wrap:anywhere}
+.groupDish {justify-content:space-between}
+.groupDish .stepper {flex-shrink:0}
+.groupDish .stepper button {width:32px;height:32px;display:grid;place-items:center}
+@media (max-width:1150px) {.topbar .groupLaunch span{display:none}.topbar .groupLaunch {padding:0;width:34px}}
+@media (max-height:780px) {.welcome:has(.cityPick){padding-top:74px;padding-bottom:6px;overflow-y:auto}.welcome .cityPick {margin-top:10px}.welcome:has(.cityPick) .cravings{margin-top:12px}}
+.chat.idle:has(.cityPick) .orb {
+  position: relative;
+  top: auto;
+  left: auto;
+  transform: none;
+  margin: auto auto 6px;
+  flex: none;
+  width: clamp(56px, 12dvh, 112px);
+  height: clamp(56px, 12dvh, 112px);
+}
+.chat.idle .welcome:has(.cityPick) {
+  margin: 0 auto auto;
+  padding: 0 12px 8px;
+  overflow-y: auto;
+}
+@media (min-width:390px) and (max-width:600px) {
+  .topbar .groupLaunch span {display:inline}
+  .topbar .groupLaunch {width:auto;padding:0 7px}
+}
