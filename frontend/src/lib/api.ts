@@ -84,7 +84,7 @@ export async function checkHealth(): Promise<{
   dishes: number;
   mcp_endpoint: string;
 }> {
-  return apiRequest("/health");
+  return apiRequest("/health", { signal: AbortSignal.timeout(10000) });
 }
 
 export async function issueEvalToken(req: EvalTokenRequest): Promise<{ token: string }> {

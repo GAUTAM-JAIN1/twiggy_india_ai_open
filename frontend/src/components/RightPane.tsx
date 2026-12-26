@@ -290,6 +290,10 @@ export function RightPane(props: Props) {
                     <b>{formatINR(i.line_total_inr)}</b>
                   </div>
                 ))}
+                <div className="between">
+                  <small>GST {formatINR(tracker.tax_inr)} · Delivery {formatINR(tracker.delivery_fee_inr)}</small>
+                  <b>Total {formatINR(tracker.total_inr)}</b>
+                </div>
                 <div className="row">
                   <button
                     className="secondary"

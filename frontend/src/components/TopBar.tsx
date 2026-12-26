@@ -268,7 +268,9 @@ export function TopBar({
           {orders.map((o) => (
             <article className="meal" key={o.id}>
               <small>
-                {new Date(o.created_at).toLocaleDateString()} ·{" "}
+                {new Date(o.created_at).toLocaleDateString("en-IN", {
+                  day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata",
+                })} ·{" "}
                 {ORDER_STATUS_META[o.status].label}
               </small>
               <div className="between">

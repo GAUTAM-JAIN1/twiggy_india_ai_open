@@ -234,37 +234,33 @@ export function GenieWorkspace() {
     [],
   );
 
-  // Bootstrap health + saved session token
+  // Health probes must not block opening the guest preferences.
+  const [healthAttempt, setHealthAttempt] = useState(0);
   useEffect(() => {
     let active = true;
-    const init = async () => {
-      let online = false;
+    const probe = async () => {
       for (let attempt = 0; attempt < 3 && active; attempt++) {
         try {
           const h = await checkHealth();
-          if (active) {
-            setBackendHealth({
-              online: h.status === "ok",
-              restaurants: h.restaurants,
-              dishes: h.dishes,
-            });
-            setToast((prev) => (prev?.message === "Waking up Genie server…" ? null : prev));
-            online = true;
-          }
-          break;
-        } catch {
           if (!active) return;
-          if (attempt < 2) {
-            showToast("warn", "Waking up Genie server…");
-            await new Promise((resolve) => setTimeout(resolve, 4000));
+          if (h.status === "ok") {
+            setBackendHealth({ online: true, restaurants: h.restaurants, dishes: h.dishes });
+            return;
           }
+        } catch {
+          // Cold starts may time out before the app is ready.
         }
+        if (active && attempt < 2) await new Promise((resolve) => setTimeout(resolve, 4000));
       }
-      if (!online && active) {
-        setBackendHealth({ online: false, restaurants: 0, dishes: 0 });
-      }
+      if (active) setBackendHealth({ online: false, restaurants: 0, dishes: 0 });
+    };
+    void probe();
+    return () => { active = false; };
+  }, [healthAttempt]);
 
-      if (!active) return;
+  useEffect(() => {
+    let active = true;
+    const init = async () => {
       let saved = null;
       try {
         saved = localStorage.getItem(TOKEN_STORAGE_KEY);
@@ -288,7 +284,7 @@ export function GenieWorkspace() {
       active = false;
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };
-  }, [hydrateSession, showToast]);
+  }, [hydrateSession]);
 
   const applyNewSession = useCallback(
     async (newToken: string) => {
@@ -1030,10 +1026,11 @@ export function GenieWorkspace() {
   if (bootstrapping)
     return (
       <div className="loading">
-        <h2 className="brand">
-          <span />
-          Twiggy Genie
-        </h2>
+        <div role="status">
+          <h2 className="brand"><span />Twiggy Genie</h2>
+          <p>Restoring your cart and orders…</p>
+          <button className="secondary" onClick={() => window.location.reload()}>Retry</button>
+        </div>
       </div>
     );
   const busy =
@@ -1141,6 +1138,11 @@ export function GenieWorkspace() {
       <ProfileModal
         key={`${user?.id ?? "guest"}-${profileModalOpen}`}
         open={profileModalOpen}
+        online={backendHealth?.online}
+        retryHealth={() => {
+          setBackendHealth(null);
+          setHealthAttempt((attempt) => attempt + 1);
+        }}
         onLogout={handleLogout}
         user={user}
         dismissible={Boolean(user)}

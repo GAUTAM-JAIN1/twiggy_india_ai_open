@@ -11,6 +11,8 @@ interface ProfileModalProps {
   open: boolean;
   user: UserProfile | null;
   dismissible: boolean;
+  online?: boolean;
+  retryHealth: () => void;
   onClose: () => void;
   onLogout: () => void;
   onCreatePersona: (req: EvalTokenRequest) => Promise<void>;
@@ -72,6 +74,8 @@ export function ProfileModal({
   open,
   user,
   dismissible,
+  online,
+  retryHealth,
   onClose,
   onLogout,
   onCreatePersona,
@@ -173,6 +177,13 @@ export function ProfileModal({
           )}
         </div>
 
+        {!user && !online && (
+          <div role="status" className="px-5 py-2 text-sm">
+            {online === undefined ? "Connecting to Genie…" : (
+              <>Server unavailable. <button type="button" className="underline" onClick={retryHealth}>Retry</button></>
+            )}
+          </div>
+        )}
         {/* Tabs */}
         <div className="flex border-b border-[#eae1d5] bg-[#faf6f0]/50 px-5">
           {availableTabs.map((t) => (
