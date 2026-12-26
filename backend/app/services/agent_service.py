@@ -226,6 +226,18 @@ _SPOKEN_AMOUNT = re.compile(
 )
 
 
+def _is_snack_browse(message: str) -> bool:
+    """Keep named dishes, extra exclusions and order actions on their regular paths."""
+    text = _SPOKEN_AMOUNT.sub(lambda m: str(_HUNDREDS[m[1].lower()]), message.lower())
+    if not re.search(r"(?:दिखाओ|dikhao|बताओ|batao)", text):
+        return False
+    text = re.sub(r"₹?\d+\s*(?:रुप[\u0900-\u097f]*|rupaye?)?\s*(?:के अंदर|ke andar|में|tak|तक)", " ", text)
+    fillers = {"भाई", "bhai", "मुझे", "mujhe", "दिखाओ", "dikhao", "बताओ", "batao", "please",
+               "spicy", "medium", "mild", "veg", "vegetarian", "nonveg", "eggetarian", "jain"}
+    subject = [w for w in re.split(r"[\s,.!?।]+", text) if w and w not in fillers]
+    return subject in (["snacks"], ["snack"])
+
+
 def _budget(message: str, default: int) -> int:
     text = re.sub(r"(?<=\d),(?=\d)", "", message)
     text = _SPOKEN_AMOUNT.sub(lambda m: str(_HUNDREDS[m[1].lower()]), text)
@@ -240,7 +252,7 @@ def _budget(message: str, default: int) -> int:
     # A parenthesized menu price identifies an item, not a checkout ceiling.
     text = re.sub(r"\(\s*(?:₹|rs\.?|inr)\s*\d+\s*\)", "", text, flags=re.IGNORECASE)
     matches = re.findall(
-        r"(?:under|below|within|up to|max|budget(?: of)?|₹|rs\.?|inr)\s*(?:₹|rs\.?|inr)?\s*(\d+)\b(?!\s*(?:mins?|minutes?)\b)|(?<!\w)(\d+)\s*(?:ke andar|mein|me|tak|rupees|rupaye?|रुपये|रुपए|के अंदर|में|तक)(?![\w\u0900-\u097f])",
+        r"(?:under|below|within|up to|max|budget(?: of)?|₹|rs\.?|inr)\s*(?:₹|rs\.?|inr)?\s*(\d+)\b(?!\s*(?:mins?|minutes?)\b)|(?<!\w)(\d+)\s*(?:ke andar|mein|me|tak|rupees|rupaye?|रुपये|रुपए|रुपाइए|रुपएँ|रुपया|रुपे|के अंदर|में|तक)(?![\w\u0900-\u097f])",
         text,
         re.IGNORECASE,
     )
@@ -1173,6 +1185,14 @@ class Turn:
                     restaurant_id = matches[0]["id"]
                     break
         if not restaurant_id:
+            portions = catalog.quantity(self.message)
+            if portions > 1 and not venue:
+                yield "token", {"text": (
+                    f"I couldn’t verify a match for {portions} portions. Your ₹{self.budget} "
+                    f"budget allows at most ₹{self.budget // portions} each before fees. "
+                    "Would you like to try fewer portions or a different dish?"
+                )}
+                return
             yield (
                 "token",
                 {
@@ -1321,6 +1341,9 @@ class Turn:
         affirmative = _is_checkout_affirmative(self.message)
         # Do not treat an amount as consent to a different receipt.
         quoted = re.findall(r"(?:₹|rs\.?|inr)\s*([\d,]+)", self.message, re.I)
+        if affirmative and pending and pending.get("declined"):
+            yield "token", {"text": "No order was placed. Please preview your cart again before confirming."}
+            return
         if affirmative and quoted and not (pending and pending.get("confirmation_id")):
             yield "token", {"text": "Please preview your cart first. No order was placed."}
             return
@@ -1372,8 +1395,10 @@ class Turn:
             yield "token", {"text": text}
             return
         if pending and (pending.get("confirmation_id") or "usual" in pending) and re.fullmatch(
-            r"(?:no|nope|nahi|nahin|cancel(?: that| it)?|stop|नहीं)[.!।]*", self.message, re.IGNORECASE
+            r"(?:(?:no|nope|nahi|nahin|नहीं)(?:[,\s]+(?:rehne do|rahne do|रहने दो|thanks))?"
+            r"|rehne do|rahne do|रहने दो|cancel(?: that| it)?|stop)[.!।]*", self.message, re.IGNORECASE
         ):
+            self.pending = {"declined": True}
             yield (
                 "token",
                 {
@@ -1633,10 +1658,28 @@ class Turn:
             async for event in self.edit_cart(count, swap):
                 yield event
             return
+        # A request to show snacks should use the constrained recommendation
+        # path. Never pass the Hindi price clause as a literal dish name.
+        if (self.spice and (not self.diet or self.diet[1] == self.user.diet)
+                and _is_snack_browse(self.message)):
+            if re.search(r"\d|रुप|सौ|\bsau\b", self.message, re.I) and _budget(self.message, 10**9) == 10**9:
+                yield "token", {"text": "Budget kitna rakhein? Please enter the amount in digits."}
+                return
+            async for event in waiter_fsm.start_consultation(self, parse_utterance(self.spice[1] + " snacks")):
+                yield event
+            return
         venue = catalog.venue_phrase(self.message)
         explicit_item = re.match(
             r"(?:please )?(?:add|order|get me|bring me)\s+", self.message, re.IGNORECASE
         )
+        # Resolve a Hinglish venue directly when the dish ID is explicit.
+        named_add = re.fullmatch(
+            r"([^,!?]+?)\s+se\s+.*?\bD\d{4}\s+add\s+(?:kar\s*(?:do|de)|karo)[.!।]*",
+            self.message, re.I,
+        )
+        if named_add:
+            venue = named_add[1].strip()
+            explicit_item = True
         if venue and re.search(r"\bD\d{4}\b", self.message, re.I):
             trailing_add = re.search(r"\s+add\s+(?:kar\s*(?:do|de)|karo)$", venue, re.I)
             if trailing_add:

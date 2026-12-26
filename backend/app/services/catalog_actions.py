@@ -107,7 +107,19 @@ def number(word):
     return int(word) if word.isdecimal() else NUMBERS[word.casefold()]
 
 
+_PORTIONS_HI = {"ek": 1, "do": 2, "teen": 3, "char": 4, "chaar": 4, "paanch": 5}
+
+
 def quantity(message, default=1):
+    # In “Urban Co 37 se 2 Pav Bhaji”, 37 belongs to the venue.
+    count = re.search(
+        rf"\bse\s+({NUMBER}|{'|'.join(_PORTIONS_HI)})\s+"
+        r"(?!(?:mins?|minutes?|rs|rupaye|rupees|tak|mein|me|ke|sau|baje)\b)(?=[a-z\u0900-\u097f])",
+        message, re.I,
+    )
+    if count:
+        word = count[1].casefold()
+        return _PORTIONS_HI[word] if word in _PORTIONS_HI else number(word)
     match = re.search(
         rf"\b(?:order|add|get|bring|send|want|switch to)\s+({NUMBER})\b", message, re.IGNORECASE
     )
