@@ -147,7 +147,7 @@ def _extract_slots_into(state: dict, nlu: NLUResult, message: str) -> bool:
             state["health_vibe"] = nlu.health_vibe
             changed = True
 
-    if _NOT_SPICY_RE.search(message):
+    if _NOT_SPICY_RE.search(nlu.normalized_text):
         if state["spice_pref"] != "mild" or not state.get("exclude_spicy"):
             state["spice_pref"] = "mild"
             state["exclude_spicy"] = True
@@ -183,8 +183,13 @@ def _extract_slots_into(state: dict, nlu: NLUResult, message: str) -> bool:
 
 
 def _next_stage(state: dict) -> str:
+    # Skip optional preference questions only when we can already filter.
+    if state.get("max_eta_mins") and (state.get("spice_pref") or state.get("meal_category")):
+        return "offered"
     if not state.get("meal_category"):
         return "ask_category"
+    if state.get("spice_pref"):
+        return "offered"
     if not state.get("health_vibe"):
         return "ask_health"
     if not state.get("spice_pref") and state["meal_category"] not in _SPICE_SKIP_CATS:
@@ -356,7 +361,10 @@ def _format_recommendations(res: RecommendationResult, *, hi: bool, voice_mode: 
         for d in res.dishes[:3]
     ]
     if len(parts) == 1:
-        listing = parts[0]
+        note = _describe_relaxed(res.relaxed_filters, hi=hi)
+        if hi:
+            return f"{note}Ek option mila. {parts[0]}. Add karun?"
+        return f"{note}I found one option. {parts[0]}. Should I add it?"
     elif len(parts) == 2:
         listing = f"{parts[0]} {'aur' if hi else 'and'} {parts[1]}"
     else:
@@ -397,6 +405,8 @@ async def _run_recommendation(turn, state: dict, *, hi: bool):
             "health_vibe": state.get("health_vibe"),
             "spice_pref": state.get("spice_pref"),
         }
+        if state.get("max_eta_mins") is not None:
+            trace_args["max_eta_mins"] = state["max_eta_mins"]
         if prefer_rest_id:
             trace_args["prefer_restaurant_id"] = prefer_rest_id
         if exclude_terms:
@@ -411,6 +421,8 @@ async def _run_recommendation(turn, state: dict, *, hi: bool):
             spice_pref=state.get("spice_pref"),
             query=state.get("query") or None,
             budget_inr=remaining_budget,
+            require_spice=True,
+            max_eta_mins=state.get("max_eta_mins"),
             exclude_dish_ids=exclude_ids,
             exclude_canonical_names=exclude_canon,
             exclude_terms=exclude_terms,
@@ -468,6 +480,7 @@ async def _run_recommendation(turn, state: dict, *, hi: bool):
         }
         for d in res.dishes
     ]
+    # Plain pagination can run out. Keep the visible choices selectable unless filters changed.
     if offered:
         state["offered_dishes"] = offered
         state["shown_dish_ids"] = list(dict.fromkeys([*exclude_ids, *(d["dish_id"] for d in offered)]))
@@ -478,7 +491,15 @@ async def _run_recommendation(turn, state: dict, *, hi: bool):
     state["hinglish"] = hi
     turn.pending = {"consultation": state, "hinglish": hi}
 
-    reply = _format_recommendations(res, hi=hi, voice_mode=turn.voice_mode)
+    if not offered and state.get("meal_category") == "snacks":
+        spice = (state.get("spice_pref") or "").replace("_", " ")
+        label = f"{spice} snacks".strip()
+        reply = (
+            f"Abhi aapke filters mein aur {label} nahi mile. Kya spice level badlein ya doosri category dekhein?"
+            if hi else f"No more {label} match your filters. Would you like a different spice level or category?"
+        )
+    else:
+        reply = _format_recommendations(res, hi=hi, voice_mode=turn.voice_mode)
     yield "token", {"text": reply}
 
 
@@ -538,6 +559,15 @@ def _reprompt_stage(state: dict, *, hi: bool, voice_mode: bool) -> str:
 async def handle_active_consultation(turn, state: dict, yes_pattern: re.Pattern[str]):
     """Process a reply inside an active consultation. Yields ('__handled__', bool) first."""
     hi = bool(turn.hi or state.get("hinglish"))
+
+    changed_eta = bool(turn.eta and int(turn.eta[1]) != state.get("max_eta_mins"))
+    if changed_eta:
+        state["max_eta_mins"] = int(turn.eta[1])
+        state["shown_dish_ids"] = []
+        state["shown_canonical_names"] = []
+        state["offered_dishes"] = []
+    state["budget_inr"] = min(state.get("budget_inr") or turn.budget, turn.budget)
+    turn.budget = state["budget_inr"]
 
     # Pure mic-check / filler noise keeps active consultation intact with 0 LLM calls.
     if _MIC_CHECK_RE.fullmatch(turn.message):
@@ -625,6 +655,15 @@ async def handle_active_consultation(turn, state: dict, yes_pattern: re.Pattern[
     offered = list(state.get("offered_dishes") or [])
 
     if stage == "offered":
+        # Apply a refinement BEFORE "more" or fuzzy item selection. Even a
+        # repeated explicit heat request must never be interpreted as an add.
+        if nlu.spice_pref != "none" or _NOT_SPICY_RE.search(nlu.normalized_text):
+            yield "__handled__", True
+            _extract_slots_into(state, nlu, turn.message)
+            state["offered_dishes"] = []
+            async for event in _run_recommendation(turn, state, hi=hi):
+                yield event
+            return
         if nlu.intent == "reject":
             yield "__handled__", True
             yield (
@@ -637,18 +676,12 @@ async def handle_active_consultation(turn, state: dict, yes_pattern: re.Pattern[
             )
             return
 
-        # Check exclusions & spice negations BEFORE dish matching so
-        # "paneer aur aloo bilkul mat dikhana, spicy bhi nahi chahiye" NEVER picks paneer!
+        # Handle exclusions before fuzzy dish selection.
         excl_terms = extract_exclusions(turn.message)
-        has_not_spicy = bool(_NOT_SPICY_RE.search(turn.message))
-        if excl_terms or has_not_spicy:
+        if excl_terms:
+            state["offered_dishes"] = []
             yield "__handled__", True
-            if excl_terms:
-                existing = set(state.get("exclude_terms") or [])
-                state["exclude_terms"] = sorted(existing | excl_terms)
-            if has_not_spicy:
-                state["spice_pref"] = "mild"
-                state["exclude_spicy"] = True
+            state["exclude_terms"] = sorted(set(state.get("exclude_terms") or []) | excl_terms)
             async for event in _run_recommendation(turn, state, hi=hi):
                 yield event
             return
@@ -733,7 +766,8 @@ async def handle_active_consultation(turn, state: dict, yes_pattern: re.Pattern[
 
         # Pivot to a new category/health/spice preference.
         changed = _extract_slots_into(state, nlu, turn.message)
-        if changed:
+        if changed or changed_eta:
+            state["offered_dishes"] = []
             yield "__handled__", True
             state["shown_dish_ids"] = []
             state["shown_canonical_names"] = []
@@ -772,6 +806,7 @@ async def start_consultation(turn, nlu: NLUResult):
         "spice_pref": None,
         "query": "",
         "budget_inr": turn.budget,
+        "max_eta_mins": int(turn.eta[1]) if turn.eta else None,
         "shown_dish_ids": [],
         "shown_canonical_names": [],
         "exclude_terms": [],

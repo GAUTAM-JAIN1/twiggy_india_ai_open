@@ -40,7 +40,18 @@ def mentioned(text: str, value: str) -> bool:
 
 def references(rows, message):
     """Prefer full names to contained variants. Never choose among unrelated matches."""
-    names = [row for row in rows if mentioned(message, row["name"])]
+    # Users usually omit menu punctuation ("Pav Bhaji Combo").
+    def label(text):
+        return normalize(text.replace("(", " ").replace(")", " "))
+
+    query = label(message)
+    names = [row for row in rows if mentioned(query, label(row["name"]))]
+    # An unavailable variant must never silently resolve to the plain dish.
+    variants = r"(?:combo|special|regular|large)"
+    names = [
+        row for row in names
+        if not re.search(r"(?<!\w)" + re.escape(label(row["name"])) + r"\s+" + variants + r"\b", query)
+    ]
     names = [
         row
         for row in names

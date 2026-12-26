@@ -183,6 +183,7 @@ class CityDishRecommender:
         exclude_spice_levels: Iterable[str] | None = None,
         prefer_restaurant_id: str | None = None,
         restaurant_id: str | None = None,
+        require_spice: bool = False,
         top_k: int = 3,
     ) -> RecommendationResult:
         req_cat = _clean_opt(meal_category)
@@ -249,6 +250,15 @@ class CityDishRecommender:
                     price_inr=dish.price_inr,
                     prep_time_mins=dish.prep_time_mins,
                 )
+                # Pagination and relaxed ranking must never undo these constraints.
+                if req_cat == "snacks" and (
+                    "snacks" not in features.categories
+                    or "dessert" in features.categories
+                    or "beverage" in features.categories
+                ):
+                    continue
+                if (require_spice or req_cat == "snacks") and req_spice and dish.spice_level != req_spice:
+                    continue
                 candidates.append(
                     _Candidate(
                         dish=dish,

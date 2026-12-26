@@ -182,7 +182,8 @@ def parse_utterance(text: str) -> NLUResult:
         if hit:
             health = hit
 
-    if spice_conf < TIEBREAK_CONFIDENCE:
+    # A long mixed-language complaint can score 'none' even with explicit heat words.
+    if spice == "none" or spice_conf < TIEBREAK_CONFIDENCE:
         hit = _lexical_match(normalized, _SPICE_LEXICAL)
         if hit:
             spice = hit

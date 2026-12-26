@@ -41,6 +41,7 @@ _CONFIRM_PREFIX_RE = re.compile(
 )
 _CONFIRM_BLOCKERS_RE = re.compile(
     r"\b(?:no|nope|nahi|nahin|mat|cancel|stop|reduce|decrease|remove|delete|hata\w*|kam|change|swap|replace|wait|ruk|check|menu|track|but|lekin|par|half)\b|"
+    r"\b(?:not|never|add|edit|make|increase|clear|instead|preview|unless|except|if)\b|"
     r"[?]|नहीं|मत|कैंसल|कम|हटा",
     re.IGNORECASE,
 )
@@ -217,10 +218,17 @@ UNIT_LIMIT = re.compile(
 def _budget(message: str, default: int) -> int:
     text = re.sub(r"(?<=\d),(?=\d)", "", message)
     text = UNIT_LIMIT.sub("", text)
+    # A quoted checkout total and an identified item's price are not new caps.
+    if _is_checkout_affirmative(text):
+        text = re.sub(r"\bfor\s*(?:₹|rs\.?|inr)\s*\d+\b", "", text, flags=re.I)
+    text = re.sub(
+        r"\b(D\d{4}|combo|special|regular|large)\)?\s+for\s*(?:₹|rs\.?|inr)\s*\d+\b",
+        r"\1", text, flags=re.I,
+    )
     # A parenthesized menu price identifies an item, not a checkout ceiling.
     text = re.sub(r"\(\s*(?:₹|rs\.?|inr)\s*\d+\s*\)", "", text, flags=re.IGNORECASE)
     matches = re.findall(
-        r"(?:under|below|within|up to|max|budget(?: of)?|₹|rs\.?|inr)\s*(?:₹|rs\.?|inr)?\s*(\d+)\b(?!\s*(?:mins?|minutes?)\b)|(\d+)\s*(?:ke andar|rupees|rupaye|रुपये)",
+        r"(?:under|below|within|up to|max|budget(?: of)?|₹|rs\.?|inr)\s*(?:₹|rs\.?|inr)?\s*(\d+)\b(?!\s*(?:mins?|minutes?)\b)|(?<!\w)(\d+)\s*(?:ke andar|mein|me|tak|rupees|rupaye|रुपये)\b",
         text,
         re.IGNORECASE,
     )
@@ -1124,7 +1132,11 @@ class Turn:
         prior = _shortcut(venue, self.recent.values()) if venue and not same else None
         if not same:
             # History can expand a name, never replace the live lookup for an order.
-            query = prior["name"] if prior else await catalog.search_phrase(self.message, venue)
+            # An explicit venue plus catalog ID needs no model-generated search term.
+            if venue and re.search(r"\bD\d{4}\b", self.message, re.I):
+                query = venue
+            else:
+                query = prior["name"] if prior else await catalog.search_phrase(self.message, venue)
             for term in dict.fromkeys([query, venue]):
                 if not term:
                     continue
@@ -1295,12 +1307,20 @@ class Turn:
     async def run(self):
         pending = self.state.pending
         affirmative = _is_checkout_affirmative(self.message)
+        # Do not treat an amount as consent to a different receipt.
+        quoted = re.findall(r"(?:₹|rs\.?|inr)\s*([\d,]+)", self.message, re.I)
+        if affirmative and quoted and not (pending and pending.get("confirmation_id")):
+            yield "token", {"text": "Please preview your cart first. No order was placed."}
+            return
         if affirmative and pending and "usual" in pending:
             self.allowed.add("preview_order")
             async for event in self.repeat_meal(pending["usual"]):
                 yield event
             return
         if affirmative and pending and pending.get("confirmation_id"):
+            if any(amount.replace(",", "") != str(pending["total"]) for amount in quoted):
+                yield "token", {"text": "That amount differs from the preview. Please review the cart again."}
+                return
             if pending["high"] and not pending.get("reconfirm"):
                 self.pending = {**pending, "reconfirm": True}
                 total = pending["total"]
@@ -1352,7 +1372,8 @@ class Turn:
             )
             return
         if re.fullmatch(
-            r"(?:(?:show me )?(?:my )?(?:order )?preview(?: my)?(?: cart| order| and place (?:the |my )?order)?|preview_order)[.!]*",
+            r"(?:(?:show me )?(?:my )?(?:order )?preview(?: my)?(?: cart| order| and place (?:the |my )?order)?|preview_order)"
+            r"(?: for checkout)?(?:[.,! ]+do not place (?:the |my )?order(?: yet)?)?[.!]*",
             self.message,
             re.IGNORECASE,
         ):
@@ -1604,6 +1625,11 @@ class Turn:
         explicit_item = re.match(
             r"(?:please )?(?:add|order|get me|bring me)\s+", self.message, re.IGNORECASE
         )
+        if venue and re.search(r"\bD\d{4}\b", self.message, re.I):
+            trailing_add = re.search(r"\s+add\s+(?:kar\s*(?:do|de)|karo)$", venue, re.I)
+            if trailing_add:
+                venue = venue[:trailing_add.start()]
+                explicit_item = True
         explicit_dish_check = bool(
             venue
             and re.search(
@@ -1703,6 +1729,7 @@ class Turn:
         if active_consult:
             snapshot["active_consultation"] = {
                 "stage": active_consult.get("stage"),
+                "max_eta_mins": active_consult.get("max_eta_mins"),
                 "meal_category": active_consult.get("meal_category"),
                 "health_vibe": active_consult.get("health_vibe"),
                 "spice_pref": active_consult.get("spice_pref"),
@@ -1795,13 +1822,19 @@ class Turn:
                         yield event
                     if call_key is not None:
                         seen_calls.add(call_key)
-                    if self.pending:
+                    if self.pending and self.pending.get("confirmation_id"):
                         return
                     if name == "preview_order" and not self.result["ok"]:
                         yield "token", {"text": catalog.refusal(self.result["error"], hinglish=self.hi)}
                         return
                     if name == "add_to_cart" and not self.result["ok"]:
                         err_code = self.result.get("error", {}).get("code", "")
+                        if err_code == "GUARDRAIL_CART_INTENT":
+                            yield "token", {"text": (
+                                "Menu se dish verify nahi hui. Cart nahi badla."
+                                if self.hi else "I couldn't verify that selection. Your cart is unchanged."
+                            )}
+                            return
                         if err_code in _HARD_GUARDRAIL_CODES:
                             blocked_count += 1
                             async with get_session_factory()() as db:
