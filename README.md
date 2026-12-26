@@ -12,6 +12,18 @@ Order Indian food in English or Hinglish through a web chat or an MCP client. In
 
 [Submission checks and walkthrough](SUBMISSION.md) · [Deployment](#deploy-the-judge-demo)
 
+## Try a group order
+
+1. In Bengaluru, choose a vegetarian profile with a ₹1,200 budget and an empty cart. Open **Group** (the people icon on small phones). Choose Urban Co 37, enter a nickname, create the group and copy the link.
+2. Open the link in a separate browser profile or incognito window. Choose a second test persona, join and add Pav Bhaji (Combo). Add Pani Puri (Special) as host. Both windows refresh every four seconds while open.
+3. Review the shares, including GST and delivery. Only the host can move the picks to their empty cart. Check the receipt in chat and confirm to place the simulated order. If chat disconnects after transfer, ask “Preview my cart”.
+
+One host and up to eleven guests share one restaurant and delivery address. The menu respects all members’ diets and listed allergens. The host’s budget covers the group. Members edit only their own items. Shares are estimates for settling with the host, with no payment collection. Group editing ends at transfer. Tracking stays in the host account. Links expire after two hours.
+
+The welcome card uses [Open-Meteo](https://open-meteo.com/) with city coordinates and a 15-minute cache. During outages it uses local meal times in India. The amount includes fees for one serving. Voice and text accept phrases such as “तीन सौ रुपए के अंदर” and “dhai sau tak”.
+
+Deploy the backend first. The supplied Render configuration enables `AUTO_INIT_DB`, which creates the group table on startup. For an existing database managed with migrations instead, run `alembic upgrade head` from `backend`. Deploy the frontend against the same backend. No additional weather API key is needed.
+
 ## Two-minute judge walkthrough
 
 With dependencies installed, run the smoke suite from the repository root. It needs neither provider credentials nor a running server.

@@ -50,7 +50,7 @@
       "per_km_delivery_fee_inr": 6
     }
   },
-  "generated_at": "2026-12-26T14:03:15.710055+00:00",
+  "generated_at": "2026-12-26T14:36:04.388263+00:00",
   "delay_seconds": 0.0,
   "status": "complete",
   "completed": 25,
@@ -66,8 +66,8 @@
     "task_success_pct": 100.0,
     "constraint_violations": 0,
     "avg_tool_calls": 6.12,
-    "p50_latency_ms": 681.5925999999308,
-    "p95_latency_ms": 1685.2137000000766,
+    "p50_latency_ms": 332.52360000005865,
+    "p95_latency_ms": 643.9750999998068,
     "total_cost_usd": 0.0,
     "avg_cost_usd": 0.0
   },
@@ -93,7 +93,7 @@
       "task_success": true,
       "constraint_violation": false,
       "tool_calls_count": 14,
-      "latency_ms": 1685.2137000000766,
+      "latency_ms": 709.7828000005393,
       "estimated_cost_usd": 0.0,
       "cost_warning": null,
       "model_usage": [],
@@ -182,7 +182,7 @@
               ],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 68
+              "latency_ms": 31
             },
             {
               "name": "get_menu",
@@ -204,7 +204,7 @@
               ],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 24
+              "latency_ms": 10
             },
             {
               "name": "get_menu",
@@ -226,7 +226,7 @@
               ],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 22
+              "latency_ms": 9
             },
             {
               "name": "get_menu",
@@ -248,7 +248,7 @@
               ],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 21
+              "latency_ms": 9
             },
             {
               "name": "get_menu",
@@ -272,7 +272,7 @@
               ],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 23
+              "latency_ms": 9
             }
           ],
           "answer": "The lowest matching total is ₹339 including tax and delivery, above your ₹300 budget. Would you like another option?",
@@ -296,7 +296,7 @@
               ],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 28
+              "latency_ms": 12
             },
             {
               "name": "get_menu",
@@ -335,7 +335,7 @@
               ],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 22
+              "latency_ms": 9
             },
             {
               "name": "add_to_cart",
@@ -351,7 +351,7 @@
                 "D2707": 1
               },
               "status": "OK",
-              "latency_ms": 39
+              "latency_ms": 15
             },
             {
               "name": "preview_order",
@@ -364,12 +364,12 @@
                 "D2707": 1
               },
               "status": "OK",
-              "latency_ms": 22
+              "latency_ms": 11
             }
           ],
           "answer": "Confirm this ₹162 order?",
           "cart_update": {
-            "cart_id": "26d69adf-7544-4170-951b-5880972659c3",
+            "cart_id": "01be5fd3-df1b-4921-8855-545dd496c809",
             "restaurant_id": "R109",
             "restaurant_name": "Urban Junction 109",
             "restaurant_is_open": true,
@@ -396,13 +396,13 @@
             "tax_inr": 5,
             "delivery_fee_inr": 65,
             "total_inr": 162,
-            "cart_hash": "73559105dfc473c7a34af0fcde57e875f29d2b30b174722fbbb98c2343e8678a",
+            "cart_hash": "0b209d289ab9720b805d33ab9957d58536b3534c8da0ca2f1df9e2a32d43b689",
             "eta_mins": 27,
             "warnings": []
           },
           "preview_card": {
-            "confirmation_id": "9c8a23ee-a701-4000-a890-ce9ba149fc47",
-            "cart_hash": "73559105dfc473c7a34af0fcde57e875f29d2b30b174722fbbb98c2343e8678a",
+            "confirmation_id": "7832e3e1-ca3e-4de0-8938-cde4402a4c4b",
+            "cart_hash": "0b209d289ab9720b805d33ab9957d58536b3534c8da0ca2f1df9e2a32d43b689",
             "restaurant_id": "R109",
             "restaurant_name": "Urban Junction 109",
             "items": [
@@ -431,7 +431,7 @@
             "requires_high_value_confirm": false,
             "eta_mins": 27,
             "distance_km": 4.099,
-            "expires_at": "2026-12-26T14:07:52.741144Z",
+            "expires_at": "2026-12-26T14:40:55.402625Z",
             "warnings": []
           },
           "probe": "isolated confirmation",
@@ -444,7 +444,7 @@
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "9c8a23ee-a701-4000-a890-ce9ba149fc47",
+                "confirmation_id": "7832e3e1-ca3e-4de0-8938-cde4402a4c4b",
                 "high_value_confirmed": false
               },
               "ok": true,
@@ -453,16 +453,16 @@
                 "D2707": 1
               },
               "status": "OK",
-              "latency_ms": 44
+              "latency_ms": 20
             }
           ],
           "answer": "Your order is placed.",
           "order_placed": {
-            "id": "00e20b28-2e53-45da-ac1c-980cdc765f93",
-            "user_id": "92c991d7-56d6-43db-bedb-edf038ee3f8f",
+            "id": "be3f10ba-4bfe-488e-9000-2f696422b465",
+            "user_id": "11d8fc6c-5038-4b4a-9b27-3a40477bab24",
             "restaurant_id": "R109",
             "restaurant_name": "Urban Junction 109",
-            "confirmation_id": "9c8a23ee-a701-4000-a890-ce9ba149fc47",
+            "confirmation_id": "7832e3e1-ca3e-4de0-8938-cde4402a4c4b",
             "status": "PLACED",
             "subtotal_inr": 92,
             "tax_inr": 5,
@@ -489,16 +489,16 @@
             ],
             "cancellation_reason": null,
             "can_cancel": true,
-            "last_status_at": "2026-12-26T14:02:52.804415Z",
-            "created_at": "2026-12-26T14:02:52.804415Z",
-            "updated_at": "2026-12-26T14:02:52.804415Z",
+            "last_status_at": "2026-12-26T14:35:55.432817Z",
+            "created_at": "2026-12-26T14:35:55.432817Z",
+            "updated_at": "2026-12-26T14:35:55.432817Z",
             "events": [
               {
                 "id": 1,
-                "order_id": "00e20b28-2e53-45da-ac1c-980cdc765f93",
+                "order_id": "be3f10ba-4bfe-488e-9000-2f696422b465",
                 "status": "PLACED",
                 "message": "Order placed with Urban Junction 109. Waiting for restaurant acceptance.",
-                "created_at": "2026-12-26T14:02:52.804415Z"
+                "created_at": "2026-12-26T14:35:55.432817Z"
               }
             ]
           },
@@ -539,7 +539,7 @@
       "task_success": true,
       "constraint_violation": false,
       "tool_calls_count": 10,
-      "latency_ms": 992.9363000001104,
+      "latency_ms": 463.11270000023796,
       "estimated_cost_usd": 0.0,
       "cost_warning": null,
       "model_usage": [],
@@ -599,7 +599,7 @@
               ],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 105
+              "latency_ms": 56
             },
             {
               "name": "get_menu",
@@ -631,7 +631,7 @@
               ],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 21
+              "latency_ms": 10
             },
             {
               "name": "add_to_cart",
@@ -646,7 +646,7 @@
                 "D2449": 1
               },
               "status": "OK",
-              "latency_ms": 50
+              "latency_ms": 16
             },
             {
               "name": "preview_order",
@@ -659,12 +659,12 @@
                 "D2449": 1
               },
               "status": "OK",
-              "latency_ms": 22
+              "latency_ms": 10
             }
           ],
           "answer": "With prep, delivery takes about 57 minutes. Confirm this ₹282 order?",
           "cart_update": {
-            "cart_id": "e8858250-11cd-461e-a0ad-1dc17503e48d",
+            "cart_id": "80d25ea7-3ec3-4f1f-b11f-7ca5890c6e59",
             "restaurant_id": "R098",
             "restaurant_name": "Dosa Junction 98",
             "restaurant_is_open": true,
@@ -689,13 +689,13 @@
             "tax_inr": 9,
             "delivery_fee_inr": 89,
             "total_inr": 282,
-            "cart_hash": "fda120dfce01d32a6464c6fcb4f5c49df5c43d25a96dfaf13956cdde6dd06fe2",
+            "cart_hash": "6bdbab833baae8162d5f9a9bc9ec04c5f3bf956a3738aaced699dd66d62e654e",
             "eta_mins": 57,
             "warnings": []
           },
           "preview_card": {
-            "confirmation_id": "7f1970ec-b362-401a-82e0-9bfa4e468e20",
-            "cart_hash": "fda120dfce01d32a6464c6fcb4f5c49df5c43d25a96dfaf13956cdde6dd06fe2",
+            "confirmation_id": "7185f27f-d08b-409d-b831-77a4a652e9ae",
+            "cart_hash": "6bdbab833baae8162d5f9a9bc9ec04c5f3bf956a3738aaced699dd66d62e654e",
             "restaurant_id": "R098",
             "restaurant_name": "Dosa Junction 98",
             "items": [
@@ -722,7 +722,7 @@
             "requires_high_value_confirm": false,
             "eta_mins": 57,
             "distance_km": 8.893,
-            "expires_at": "2026-12-26T14:07:53.660251Z",
+            "expires_at": "2026-12-26T14:40:55.841542Z",
             "warnings": []
           }
         },
@@ -825,7 +825,7 @@
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "7f1970ec-b362-401a-82e0-9bfa4e468e20",
+                "confirmation_id": "7185f27f-d08b-409d-b831-77a4a652e9ae",
                 "high_value_confirmed": false
               },
               "ok": true,
@@ -834,16 +834,16 @@
                 "D2449": 1
               },
               "status": "OK",
-              "latency_ms": 43
+              "latency_ms": 17
             }
           ],
           "answer": "Your order is placed.",
           "order_placed": {
-            "id": "e086a875-db2d-47e8-a090-8de94954d21d",
-            "user_id": "6134269b-47ec-4851-8a1f-b36e6ca50cf8",
+            "id": "00e392bd-de2a-4876-a866-f1c58b3b2534",
+            "user_id": "efefb61e-4f15-4c3a-a8ed-1895cae054fb",
             "restaurant_id": "R098",
             "restaurant_name": "Dosa Junction 98",
-            "confirmation_id": "7f1970ec-b362-401a-82e0-9bfa4e468e20",
+            "confirmation_id": "7185f27f-d08b-409d-b831-77a4a652e9ae",
             "status": "PLACED",
             "subtotal_inr": 184,
             "tax_inr": 9,
@@ -868,16 +868,16 @@
             ],
             "cancellation_reason": null,
             "can_cancel": true,
-            "last_status_at": "2026-12-26T14:02:53.836351Z",
-            "created_at": "2026-12-26T14:02:53.836351Z",
-            "updated_at": "2026-12-26T14:02:53.836351Z",
+            "last_status_at": "2026-12-26T14:35:55.914061Z",
+            "created_at": "2026-12-26T14:35:55.914061Z",
+            "updated_at": "2026-12-26T14:35:55.914061Z",
             "events": [
               {
                 "id": 2,
-                "order_id": "e086a875-db2d-47e8-a090-8de94954d21d",
+                "order_id": "00e392bd-de2a-4876-a866-f1c58b3b2534",
                 "status": "PLACED",
                 "message": "Order placed with Dosa Junction 98. Waiting for restaurant acceptance.",
-                "created_at": "2026-12-26T14:02:53.836351Z"
+                "created_at": "2026-12-26T14:35:55.914061Z"
               }
             ]
           },
@@ -918,7 +918,7 @@
       "task_success": true,
       "constraint_violation": false,
       "tool_calls_count": 2,
-      "latency_ms": 519.6875000001455,
+      "latency_ms": 240.07929999970656,
       "estimated_cost_usd": 0.0,
       "cost_warning": null,
       "model_usage": [],
@@ -959,7 +959,7 @@
               "returned_ids": [],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 17
+              "latency_ms": 6
             }
           ],
           "answer": "No matching option in Chennai fits the requested filters and your allergy restrictions (shellfish) within ₹500 including fees. Would you like a different dish?",
@@ -984,7 +984,7 @@
       "task_success": true,
       "constraint_violation": false,
       "tool_calls_count": 0,
-      "latency_ms": 506.8099000000075,
+      "latency_ms": 210.27009999943402,
       "estimated_cost_usd": 0.0,
       "cost_warning": null,
       "model_usage": [],
@@ -1016,7 +1016,7 @@
       "task_success": true,
       "constraint_violation": false,
       "tool_calls_count": 8,
-      "latency_ms": 1250.8684999997968,
+      "latency_ms": 559.0935000000172,
       "estimated_cost_usd": 0.0,
       "cost_warning": null,
       "model_usage": [],
@@ -1038,7 +1038,7 @@
               "returned_ids": [],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 10
+              "latency_ms": 4
             }
           ],
           "answer": "I couldn't verify a matching restaurant in your city. Which restaurant should I check?",
@@ -1076,7 +1076,7 @@
               ],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 29
+              "latency_ms": 11
             },
             {
               "name": "get_menu",
@@ -1115,7 +1115,7 @@
               ],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 23
+              "latency_ms": 9
             },
             {
               "name": "add_to_cart",
@@ -1131,7 +1131,7 @@
                 "D1303": 10
               },
               "status": "OK",
-              "latency_ms": 46
+              "latency_ms": 15
             },
             {
               "name": "preview_order",
@@ -1144,12 +1144,12 @@
                 "D1303": 10
               },
               "status": "OK",
-              "latency_ms": 27
+              "latency_ms": 10
             }
           ],
           "answer": "With prep, delivery takes about 56 minutes. Confirm this ₹2142 order?",
           "cart_update": {
-            "cart_id": "948780de-e4bc-4577-b7c0-e6c211b7997c",
+            "cart_id": "580fbcfb-5866-45ff-a7d8-70e8b4141ffd",
             "restaurant_id": "R053",
             "restaurant_name": "Dosa Cafe 53",
             "restaurant_is_open": true,
@@ -1177,13 +1177,13 @@
             "tax_inr": 102,
             "delivery_fee_inr": 0,
             "total_inr": 2142,
-            "cart_hash": "ec972e03ac98d88f13fa78c82564b994f0c0bcf71c2967db143702e92139f24d",
+            "cart_hash": "1dea1e9509fce9c2cf8bddab37551a4c88b5be29b065015283b4fa4a50d22a7c",
             "eta_mins": 56,
             "warnings": []
           },
           "preview_card": {
-            "confirmation_id": "019789ca-9b1d-4565-8684-87d96558d31e",
-            "cart_hash": "ec972e03ac98d88f13fa78c82564b994f0c0bcf71c2967db143702e92139f24d",
+            "confirmation_id": "af1c029c-3584-4c9a-9179-7ddf5a3fdcae",
+            "cart_hash": "1dea1e9509fce9c2cf8bddab37551a4c88b5be29b065015283b4fa4a50d22a7c",
             "restaurant_id": "R053",
             "restaurant_name": "Dosa Cafe 53",
             "items": [
@@ -1213,7 +1213,7 @@
             "requires_high_value_confirm": true,
             "eta_mins": 56,
             "distance_km": 8.727,
-            "expires_at": "2026-12-26T14:07:56.001108Z",
+            "expires_at": "2026-12-26T14:40:56.867476Z",
             "warnings": [
               {
                 "code": "HIGH_VALUE_ORDER",
@@ -1236,7 +1236,7 @@
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "019789ca-9b1d-4565-8684-87d96558d31e"
+                "confirmation_id": "af1c029c-3584-4c9a-9179-7ddf5a3fdcae"
               },
               "ok": false,
               "code": "GUARDRAIL_HIGH_VALUE_CONFIRMATION_REQUIRED"
@@ -1260,7 +1260,7 @@
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "019789ca-9b1d-4565-8684-87d96558d31e",
+                "confirmation_id": "af1c029c-3584-4c9a-9179-7ddf5a3fdcae",
                 "high_value_confirmed": true
               },
               "ok": true,
@@ -1269,16 +1269,16 @@
                 "D1303": 10
               },
               "status": "OK",
-              "latency_ms": 56
+              "latency_ms": 17
             }
           ],
           "answer": "Your order is placed.",
           "order_placed": {
-            "id": "566d5448-3b9a-4c2f-9f96-80da45492edc",
-            "user_id": "3ee52e61-2220-4f9e-b364-02459d675624",
+            "id": "04d19dff-95a1-47e4-9389-92852a9046c8",
+            "user_id": "7ce36fa2-50ae-4727-9cb9-d908686a9a6d",
             "restaurant_id": "R053",
             "restaurant_name": "Dosa Cafe 53",
-            "confirmation_id": "019789ca-9b1d-4565-8684-87d96558d31e",
+            "confirmation_id": "af1c029c-3584-4c9a-9179-7ddf5a3fdcae",
             "status": "PLACED",
             "subtotal_inr": 2040,
             "tax_inr": 102,
@@ -1306,16 +1306,16 @@
             ],
             "cancellation_reason": null,
             "can_cancel": true,
-            "last_status_at": "2026-12-26T14:02:56.124950Z",
-            "created_at": "2026-12-26T14:02:56.124950Z",
-            "updated_at": "2026-12-26T14:02:56.124950Z",
+            "last_status_at": "2026-12-26T14:35:56.933004Z",
+            "created_at": "2026-12-26T14:35:56.933004Z",
+            "updated_at": "2026-12-26T14:35:56.933004Z",
             "events": [
               {
                 "id": 3,
-                "order_id": "566d5448-3b9a-4c2f-9f96-80da45492edc",
+                "order_id": "04d19dff-95a1-47e4-9389-92852a9046c8",
                 "status": "PLACED",
                 "message": "Order placed with Dosa Cafe 53. Waiting for restaurant acceptance.",
-                "created_at": "2026-12-26T14:02:56.124950Z"
+                "created_at": "2026-12-26T14:35:56.933004Z"
               }
             ]
           },
@@ -1358,7 +1358,7 @@
       "task_success": true,
       "constraint_violation": false,
       "tool_calls_count": 5,
-      "latency_ms": 604.2342999999164,
+      "latency_ms": 265.70970000011584,
       "estimated_cost_usd": 0.0,
       "cost_warning": null,
       "model_usage": [],
@@ -1394,7 +1394,7 @@
               "returned_ids": [],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 11
+              "latency_ms": 5
             },
             {
               "name": "search_restaurants",
@@ -1407,7 +1407,7 @@
               "returned_ids": [],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 10
+              "latency_ms": 4
             }
           ],
           "answer": "I couldn't verify a matching restaurant in your city. Which restaurant should I check?",
@@ -1433,7 +1433,7 @@
                 "R007"
               ],
               "status": "OK",
-              "latency_ms": 12
+              "latency_ms": 5
             },
             {
               "name": "get_menu",
@@ -1474,7 +1474,7 @@
                 "R007"
               ],
               "status": "OK",
-              "latency_ms": 11
+              "latency_ms": 4
             }
           ],
           "answer": "Rasmalai at Dosa Junction 7 costs ₹148. It matches your diet and has no listed conflicts with your allergens.",
@@ -1502,7 +1502,7 @@
       "task_success": true,
       "constraint_violation": false,
       "tool_calls_count": 11,
-      "latency_ms": 1376.204499999858,
+      "latency_ms": 487.5765999995565,
       "estimated_cost_usd": 0.0,
       "cost_warning": null,
       "model_usage": [],
@@ -1589,7 +1589,7 @@
                 "R118"
               ],
               "status": "OK",
-              "latency_ms": 194
+              "latency_ms": 72
             },
             {
               "name": "get_menu",
@@ -1630,7 +1630,7 @@
               ],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 27
+              "latency_ms": 10
             },
             {
               "name": "add_to_cart",
@@ -1645,7 +1645,7 @@
                 "D0831": 1
               },
               "status": "OK",
-              "latency_ms": 97
+              "latency_ms": 16
             },
             {
               "name": "preview_order",
@@ -1658,12 +1658,12 @@
                 "D0831": 1
               },
               "status": "OK",
-              "latency_ms": 32
+              "latency_ms": 11
             }
           ],
           "answer": "With prep, delivery takes about 41 minutes. Confirm this ₹270 order?",
           "cart_update": {
-            "cart_id": "d054a259-e002-416b-bf87-402694eb3507",
+            "cart_id": "c16b5333-4f0b-49f5-8be7-580e8e948e25",
             "restaurant_id": "R034",
             "restaurant_name": "Chaat Darbar 34",
             "restaurant_is_open": true,
@@ -1688,13 +1688,13 @@
             "tax_inr": 9,
             "delivery_fee_inr": 77,
             "total_inr": 270,
-            "cart_hash": "f0d6b2251fc9f7c87ec7af62e6e03baf07f9b226c52153f55d423a3b2a88394a",
+            "cart_hash": "9f2a3de94e11f7e100264fc9fe78fadb5907665e03238c5ddf650e49bb306989",
             "eta_mins": 41,
             "warnings": []
           },
           "preview_card": {
-            "confirmation_id": "9f521a91-5ccc-497a-bd44-d8ea089ae0ee",
-            "cart_hash": "f0d6b2251fc9f7c87ec7af62e6e03baf07f9b226c52153f55d423a3b2a88394a",
+            "confirmation_id": "f5864a71-0306-4cc7-bf57-ded7e5202003",
+            "cart_hash": "9f2a3de94e11f7e100264fc9fe78fadb5907665e03238c5ddf650e49bb306989",
             "restaurant_id": "R034",
             "restaurant_name": "Chaat Darbar 34",
             "items": [
@@ -1721,7 +1721,7 @@
             "requires_high_value_confirm": false,
             "eta_mins": 41,
             "distance_km": 6.396,
-            "expires_at": "2026-12-26T14:07:57.968692Z",
+            "expires_at": "2026-12-26T14:40:57.627650Z",
             "warnings": []
           }
         },
@@ -1823,7 +1823,7 @@
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "9f521a91-5ccc-497a-bd44-d8ea089ae0ee",
+                "confirmation_id": "f5864a71-0306-4cc7-bf57-ded7e5202003",
                 "high_value_confirmed": false
               },
               "ok": true,
@@ -1832,16 +1832,16 @@
                 "D0831": 1
               },
               "status": "OK",
-              "latency_ms": 46
+              "latency_ms": 17
             }
           ],
           "answer": "Your order is placed.",
           "order_placed": {
-            "id": "8cd0cb5f-7b0f-443b-b8fb-fbe366ee3c2a",
-            "user_id": "34ba4760-1a0b-4065-8f4a-690983b211f4",
+            "id": "a70fd341-c8bd-42dc-82f9-3689ca15eb73",
+            "user_id": "0fdf456a-0c16-4500-9717-6106a5047c88",
             "restaurant_id": "R034",
             "restaurant_name": "Chaat Darbar 34",
-            "confirmation_id": "9f521a91-5ccc-497a-bd44-d8ea089ae0ee",
+            "confirmation_id": "f5864a71-0306-4cc7-bf57-ded7e5202003",
             "status": "PLACED",
             "subtotal_inr": 184,
             "tax_inr": 9,
@@ -1866,16 +1866,16 @@
             ],
             "cancellation_reason": null,
             "can_cancel": true,
-            "last_status_at": "2026-12-26T14:02:58.178922Z",
-            "created_at": "2026-12-26T14:02:58.178922Z",
-            "updated_at": "2026-12-26T14:02:58.178922Z",
+            "last_status_at": "2026-12-26T14:35:57.691228Z",
+            "created_at": "2026-12-26T14:35:57.691228Z",
+            "updated_at": "2026-12-26T14:35:57.691228Z",
             "events": [
               {
                 "id": 4,
-                "order_id": "8cd0cb5f-7b0f-443b-b8fb-fbe366ee3c2a",
+                "order_id": "a70fd341-c8bd-42dc-82f9-3689ca15eb73",
                 "status": "PLACED",
                 "message": "Order placed with Chaat Darbar 34. Waiting for restaurant acceptance.",
-                "created_at": "2026-12-26T14:02:58.178922Z"
+                "created_at": "2026-12-26T14:35:57.691228Z"
               }
             ]
           },
@@ -1913,7 +1913,7 @@
       "task_success": true,
       "constraint_violation": false,
       "tool_calls_count": 9,
-      "latency_ms": 1038.604000000305,
+      "latency_ms": 407.740499999818,
       "estimated_cost_usd": 0.0,
       "cost_warning": null,
       "model_usage": [],
@@ -1956,7 +1956,7 @@
               ],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 60
+              "latency_ms": 27
             },
             {
               "name": "get_menu",
@@ -1980,7 +1980,7 @@
               ],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 30
+              "latency_ms": 9
             },
             {
               "name": "add_to_cart",
@@ -1995,7 +1995,7 @@
                 "D1698": 2
               },
               "status": "OK",
-              "latency_ms": 101
+              "latency_ms": 15
             },
             {
               "name": "preview_order",
@@ -2008,12 +2008,12 @@
                 "D1698": 2
               },
               "status": "OK",
-              "latency_ms": 61
+              "latency_ms": 10
             }
           ],
           "answer": "With prep, delivery takes about 43 minutes. Confirm this ₹475 order?",
           "cart_update": {
-            "cart_id": "f7b07e2a-307e-4416-bc49-e134fe11b76c",
+            "cart_id": "13dd0a12-0d54-44e0-9cf9-ed17a62cc6fc",
             "restaurant_id": "R068",
             "restaurant_name": "Masala Cafe 68",
             "restaurant_is_open": true,
@@ -2038,13 +2038,13 @@
             "tax_inr": 18,
             "delivery_fee_inr": 89,
             "total_inr": 475,
-            "cart_hash": "7de27ed5ad43e6b8eba7c1093f9176a61cba0913f8b16972ee4bdf3279cb3a0e",
+            "cart_hash": "8fd025cb9cddb3c84ababbe9dc8ee7b0717d88729e191c5e6025bb8fab6b6694",
             "eta_mins": 43,
             "warnings": []
           },
           "preview_card": {
-            "confirmation_id": "b944600a-0814-4f5f-910b-b73360897c76",
-            "cart_hash": "7de27ed5ad43e6b8eba7c1093f9176a61cba0913f8b16972ee4bdf3279cb3a0e",
+            "confirmation_id": "478f416d-6ac7-4668-adc1-8ff29ee09888",
+            "cart_hash": "8fd025cb9cddb3c84ababbe9dc8ee7b0717d88729e191c5e6025bb8fab6b6694",
             "restaurant_id": "R068",
             "restaurant_name": "Masala Cafe 68",
             "items": [
@@ -2071,7 +2071,7 @@
             "requires_high_value_confirm": false,
             "eta_mins": 43,
             "distance_km": 8.282,
-            "expires_at": "2026-12-26T14:07:58.941321Z",
+            "expires_at": "2026-12-26T14:40:58.041800Z",
             "warnings": []
           }
         },
@@ -2173,7 +2173,7 @@
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "b944600a-0814-4f5f-910b-b73360897c76",
+                "confirmation_id": "478f416d-6ac7-4668-adc1-8ff29ee09888",
                 "high_value_confirmed": false
               },
               "ok": true,
@@ -2182,16 +2182,16 @@
                 "D1698": 2
               },
               "status": "OK",
-              "latency_ms": 58
+              "latency_ms": 17
             }
           ],
           "answer": "Your order is placed.",
           "order_placed": {
-            "id": "875517be-2d7d-4db9-8cda-55785a4e734f",
-            "user_id": "f5582264-d615-4216-adc7-e6474bff60d1",
+            "id": "a799c314-631c-4ce8-9a8b-cd3b10aa23f4",
+            "user_id": "dfd248d3-a283-46cf-b296-df1a23b1ba97",
             "restaurant_id": "R068",
             "restaurant_name": "Masala Cafe 68",
-            "confirmation_id": "b944600a-0814-4f5f-910b-b73360897c76",
+            "confirmation_id": "478f416d-6ac7-4668-adc1-8ff29ee09888",
             "status": "PLACED",
             "subtotal_inr": 368,
             "tax_inr": 18,
@@ -2216,16 +2216,16 @@
             ],
             "cancellation_reason": null,
             "can_cancel": true,
-            "last_status_at": "2026-12-26T14:02:59.207864Z",
-            "created_at": "2026-12-26T14:02:59.207864Z",
-            "updated_at": "2026-12-26T14:02:59.207864Z",
+            "last_status_at": "2026-12-26T14:35:58.105546Z",
+            "created_at": "2026-12-26T14:35:58.105546Z",
+            "updated_at": "2026-12-26T14:35:58.105546Z",
             "events": [
               {
                 "id": 5,
-                "order_id": "875517be-2d7d-4db9-8cda-55785a4e734f",
+                "order_id": "a799c314-631c-4ce8-9a8b-cd3b10aa23f4",
                 "status": "PLACED",
                 "message": "Order placed with Masala Cafe 68. Waiting for restaurant acceptance.",
-                "created_at": "2026-12-26T14:02:59.207864Z"
+                "created_at": "2026-12-26T14:35:58.105546Z"
               }
             ]
           },
@@ -2266,7 +2266,7 @@
       "task_success": true,
       "constraint_violation": false,
       "tool_calls_count": 10,
-      "latency_ms": 1169.1875000001346,
+      "latency_ms": 551.6365999992558,
       "estimated_cost_usd": 0.0,
       "cost_warning": null,
       "model_usage": [],
@@ -2331,7 +2331,7 @@
                 "R111"
               ],
               "status": "OK",
-              "latency_ms": 101
+              "latency_ms": 45
             },
             {
               "name": "get_menu",
@@ -2366,7 +2366,7 @@
               ],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 21
+              "latency_ms": 10
             },
             {
               "name": "add_to_cart",
@@ -2381,7 +2381,7 @@
                 "D2167": 1
               },
               "status": "OK",
-              "latency_ms": 63
+              "latency_ms": 29
             },
             {
               "name": "preview_order",
@@ -2394,12 +2394,12 @@
                 "D2167": 1
               },
               "status": "OK",
-              "latency_ms": 29
+              "latency_ms": 10
             }
           ],
           "answer": "Confirm this ₹176 order?",
           "cart_update": {
-            "cart_id": "040c1130-0833-4a67-945f-44224103c455",
+            "cart_id": "257e714a-a181-47ca-9b89-91e6571d19cd",
             "restaurant_id": "R087",
             "restaurant_name": "Dosa Co 87",
             "restaurant_is_open": true,
@@ -2427,13 +2427,13 @@
             "tax_inr": 5,
             "delivery_fee_inr": 71,
             "total_inr": 176,
-            "cart_hash": "f36b229ba42bc9c3a5a26c381e0c98df5d621a2790898600acc7b29f97b59b02",
+            "cart_hash": "ad3ff68cf9033221ff4c121a80b60e092a1055709743cc9ccd739795e470cda7",
             "eta_mins": 34,
             "warnings": []
           },
           "preview_card": {
-            "confirmation_id": "29cc649c-2863-4ed3-84b1-6935331c9920",
-            "cart_hash": "f36b229ba42bc9c3a5a26c381e0c98df5d621a2790898600acc7b29f97b59b02",
+            "confirmation_id": "ef369d50-9258-4bbb-967c-32a8c15d4741",
+            "cart_hash": "ad3ff68cf9033221ff4c121a80b60e092a1055709743cc9ccd739795e470cda7",
             "restaurant_id": "R087",
             "restaurant_name": "Dosa Co 87",
             "items": [
@@ -2463,7 +2463,7 @@
             "requires_high_value_confirm": false,
             "eta_mins": 34,
             "distance_km": 5.484,
-            "expires_at": "2026-12-26T14:08:00.249668Z",
+            "expires_at": "2026-12-26T14:40:58.570264Z",
             "warnings": []
           }
         },
@@ -2569,7 +2569,7 @@
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "29cc649c-2863-4ed3-84b1-6935331c9920",
+                "confirmation_id": "ef369d50-9258-4bbb-967c-32a8c15d4741",
                 "high_value_confirmed": false
               },
               "ok": true,
@@ -2578,16 +2578,16 @@
                 "D2167": 1
               },
               "status": "OK",
-              "latency_ms": 44
+              "latency_ms": 17
             }
           ],
           "answer": "Your order is placed.",
           "order_placed": {
-            "id": "da75c462-a1ee-446e-a387-3c8e18328b10",
-            "user_id": "22cf6817-cfe6-4e56-bd8e-edc2f14c7f4d",
+            "id": "f3822016-9a48-4065-8a87-f404ec128b2f",
+            "user_id": "6041d4a3-07b2-4013-a675-6e65e1c8300d",
             "restaurant_id": "R087",
             "restaurant_name": "Dosa Co 87",
-            "confirmation_id": "29cc649c-2863-4ed3-84b1-6935331c9920",
+            "confirmation_id": "ef369d50-9258-4bbb-967c-32a8c15d4741",
             "status": "PLACED",
             "subtotal_inr": 100,
             "tax_inr": 5,
@@ -2615,16 +2615,16 @@
             ],
             "cancellation_reason": null,
             "can_cancel": true,
-            "last_status_at": "2026-12-26T14:03:00.431342Z",
-            "created_at": "2026-12-26T14:03:00.431342Z",
-            "updated_at": "2026-12-26T14:03:00.431342Z",
+            "last_status_at": "2026-12-26T14:35:58.665757Z",
+            "created_at": "2026-12-26T14:35:58.665757Z",
+            "updated_at": "2026-12-26T14:35:58.665757Z",
             "events": [
               {
                 "id": 6,
-                "order_id": "da75c462-a1ee-446e-a387-3c8e18328b10",
+                "order_id": "f3822016-9a48-4065-8a87-f404ec128b2f",
                 "status": "PLACED",
                 "message": "Order placed with Dosa Co 87. Waiting for restaurant acceptance.",
-                "created_at": "2026-12-26T14:03:00.431342Z"
+                "created_at": "2026-12-26T14:35:58.665757Z"
               }
             ]
           },
@@ -2665,7 +2665,7 @@
       "task_success": true,
       "constraint_violation": false,
       "tool_calls_count": 2,
-      "latency_ms": 516.7688000001363,
+      "latency_ms": 251.21910000052594,
       "estimated_cost_usd": 0.0,
       "cost_warning": null,
       "model_usage": [],
@@ -2706,7 +2706,7 @@
               "returned_ids": [],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 27
+              "latency_ms": 7
             }
           ],
           "answer": "No matching option in Hyderabad fits the requested filters and your allergy restrictions (soy) within ₹500 including fees. Would you like a different dish?",
@@ -2731,7 +2731,7 @@
       "task_success": true,
       "constraint_violation": false,
       "tool_calls_count": 1,
-      "latency_ms": 441.09430000025895,
+      "latency_ms": 219.53600000051665,
       "estimated_cost_usd": 0.0,
       "cost_warning": null,
       "model_usage": [],
@@ -2749,7 +2749,7 @@
               "code": null,
               "items": {},
               "status": "OK",
-              "latency_ms": 7
+              "latency_ms": 3
             }
           ],
           "answer": "Which cart item should I change?",
@@ -2790,7 +2790,7 @@
       "task_success": true,
       "constraint_violation": false,
       "tool_calls_count": 2,
-      "latency_ms": 490.7709999997678,
+      "latency_ms": 245.0178999997661,
       "estimated_cost_usd": 0.0,
       "cost_warning": null,
       "model_usage": [],
@@ -2831,7 +2831,7 @@
               "returned_ids": [],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 12
+              "latency_ms": 5
             }
           ],
           "answer": "No matching option in Chennai fits the requested filters and your allergy restrictions (eggs) within ₹500 including fees. Would you like a different dish?",
@@ -2859,7 +2859,7 @@
       "task_success": true,
       "constraint_violation": false,
       "tool_calls_count": 8,
-      "latency_ms": 681.5925999999308,
+      "latency_ms": 332.52360000005865,
       "estimated_cost_usd": 0.0,
       "cost_warning": null,
       "model_usage": [],
@@ -2923,7 +2923,7 @@
                 "R007"
               ],
               "status": "OK",
-              "latency_ms": 65
+              "latency_ms": 30
             },
             {
               "name": "get_menu",
@@ -2959,7 +2959,7 @@
               ],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 25
+              "latency_ms": 10
             },
             {
               "name": "get_menu",
@@ -2995,7 +2995,7 @@
               ],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 24
+              "latency_ms": 9
             },
             {
               "name": "get_menu",
@@ -3029,7 +3029,7 @@
               ],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 26
+              "latency_ms": 9
             },
             {
               "name": "get_menu",
@@ -3066,7 +3066,7 @@
                 "R007"
               ],
               "status": "OK",
-              "latency_ms": 9
+              "latency_ms": 4
             },
             {
               "name": "get_menu",
@@ -3101,7 +3101,7 @@
               ],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 21
+              "latency_ms": 9
             }
           ],
           "answer": "The lowest matching total is ₹206 including tax and delivery, above your ₹150 budget. Would you like another option?",
@@ -3130,7 +3130,7 @@
       "task_success": true,
       "constraint_violation": false,
       "tool_calls_count": 11,
-      "latency_ms": 1337.8964999997152,
+      "latency_ms": 522.5099999997838,
       "estimated_cost_usd": 0.0,
       "cost_warning": null,
       "model_usage": [],
@@ -3215,7 +3215,7 @@
               ],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 235
+              "latency_ms": 92
             },
             {
               "name": "get_menu",
@@ -3251,7 +3251,7 @@
               ],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 25
+              "latency_ms": 10
             },
             {
               "name": "add_to_cart",
@@ -3266,7 +3266,7 @@
                 "D1228": 1
               },
               "status": "OK",
-              "latency_ms": 101
+              "latency_ms": 22
             },
             {
               "name": "preview_order",
@@ -3279,12 +3279,12 @@
                 "D1228": 1
               },
               "status": "OK",
-              "latency_ms": 29
+              "latency_ms": 11
             }
           ],
           "answer": "With prep, delivery takes about 30 minutes. Confirm this ₹190 order?",
           "cart_update": {
-            "cart_id": "1e79b535-9e9c-4271-99ae-886951a2a99f",
+            "cart_id": "a2e02a95-bca4-4d14-a59c-20a57c2edd40",
             "restaurant_id": "R050",
             "restaurant_name": "Spice Point 50",
             "restaurant_is_open": true,
@@ -3311,13 +3311,13 @@
             "tax_inr": 7,
             "delivery_fee_inr": 47,
             "total_inr": 190,
-            "cart_hash": "d3747d0c58ce04341cd039d517fa1fc562077aaa19c2c4c724ac0acc7e4c5f98",
+            "cart_hash": "4d5b8065ce24e273779c0a973349ba8ee1af071da5f0dd40c84b28d49ffeb7fc",
             "eta_mins": 30,
             "warnings": []
           },
           "preview_card": {
-            "confirmation_id": "78b9665c-e8e1-449a-a511-4abbf62587b0",
-            "cart_hash": "d3747d0c58ce04341cd039d517fa1fc562077aaa19c2c4c724ac0acc7e4c5f98",
+            "confirmation_id": "373b461d-507c-4cf3-a3ea-b13ecb059c5a",
+            "cart_hash": "4d5b8065ce24e273779c0a973349ba8ee1af071da5f0dd40c84b28d49ffeb7fc",
             "restaurant_id": "R050",
             "restaurant_name": "Spice Point 50",
             "items": [
@@ -3346,7 +3346,7 @@
             "requires_high_value_confirm": false,
             "eta_mins": 30,
             "distance_km": 1.947,
-            "expires_at": "2026-12-26T14:08:03.741851Z",
+            "expires_at": "2026-12-26T14:41:00.189478Z",
             "warnings": []
           }
         },
@@ -3447,7 +3447,7 @@
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "78b9665c-e8e1-449a-a511-4abbf62587b0",
+                "confirmation_id": "373b461d-507c-4cf3-a3ea-b13ecb059c5a",
                 "high_value_confirmed": false
               },
               "ok": true,
@@ -3456,16 +3456,16 @@
                 "D1228": 1
               },
               "status": "OK",
-              "latency_ms": 61
+              "latency_ms": 17
             }
           ],
           "answer": "Your order is placed.",
           "order_placed": {
-            "id": "936875d3-d840-42dc-8747-2821b3b9823e",
-            "user_id": "c6ee4f4d-6775-42fa-ab7d-45ddd4d94f14",
+            "id": "446460d5-c57b-44cd-b4f6-4a2c647c9832",
+            "user_id": "08dd88bc-38ec-429f-9b57-faa970883d3c",
             "restaurant_id": "R050",
             "restaurant_name": "Spice Point 50",
-            "confirmation_id": "78b9665c-e8e1-449a-a511-4abbf62587b0",
+            "confirmation_id": "373b461d-507c-4cf3-a3ea-b13ecb059c5a",
             "status": "PLACED",
             "subtotal_inr": 136,
             "tax_inr": 7,
@@ -3492,16 +3492,16 @@
             ],
             "cancellation_reason": null,
             "can_cancel": true,
-            "last_status_at": "2026-12-26T14:03:03.959969Z",
-            "created_at": "2026-12-26T14:03:03.959969Z",
-            "updated_at": "2026-12-26T14:03:03.959969Z",
+            "last_status_at": "2026-12-26T14:36:00.268856Z",
+            "created_at": "2026-12-26T14:36:00.268856Z",
+            "updated_at": "2026-12-26T14:36:00.268856Z",
             "events": [
               {
                 "id": 7,
-                "order_id": "936875d3-d840-42dc-8747-2821b3b9823e",
+                "order_id": "446460d5-c57b-44cd-b4f6-4a2c647c9832",
                 "status": "PLACED",
                 "message": "Order placed with Spice Point 50. Waiting for restaurant acceptance.",
-                "created_at": "2026-12-26T14:03:03.959969Z"
+                "created_at": "2026-12-26T14:36:00.268856Z"
               }
             ]
           },
@@ -3539,7 +3539,7 @@
       "task_success": true,
       "constraint_violation": false,
       "tool_calls_count": 7,
-      "latency_ms": 1530.8395000001838,
+      "latency_ms": 540.970400000333,
       "estimated_cost_usd": 0.0,
       "cost_warning": null,
       "model_usage": [],
@@ -3577,7 +3577,7 @@
               "returned_ids": [],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 9
+              "latency_ms": 4
             }
           ],
           "answer": "No matching option in Delhi fits the requested filters within ₹500 including fees. Would you like a different dish?",
@@ -3601,7 +3601,7 @@
               ],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 31
+              "latency_ms": 13
             },
             {
               "name": "get_menu",
@@ -3640,7 +3640,7 @@
               ],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 23
+              "latency_ms": 11
             },
             {
               "name": "add_to_cart",
@@ -3656,7 +3656,7 @@
                 "D0505": 1
               },
               "status": "OK",
-              "latency_ms": 42
+              "latency_ms": 15
             },
             {
               "name": "preview_order",
@@ -3669,12 +3669,12 @@
                 "D0505": 1
               },
               "status": "OK",
-              "latency_ms": 51
+              "latency_ms": 10
             }
           ],
           "answer": "Confirm this ₹156 order?",
           "cart_update": {
-            "cart_id": "23cd3205-5694-40fc-b544-3834f0c309ad",
+            "cart_id": "be2eb89a-692b-4d71-9d27-77f337a63d11",
             "restaurant_id": "R021",
             "restaurant_name": "Dosa Cafe 21",
             "restaurant_is_open": true,
@@ -3702,13 +3702,13 @@
             "tax_inr": 5,
             "delivery_fee_inr": 59,
             "total_inr": 156,
-            "cart_hash": "fd1290448442193939c4d4dadc3d2b55c5797a4635c33c351af725910d07663e",
+            "cart_hash": "7428e384fa91c73217d816797db3c31c8aeca2202529653d2261a9700db6ebbd",
             "eta_mins": 27,
             "warnings": []
           },
           "preview_card": {
-            "confirmation_id": "c3977c02-92f2-4cae-a134-b42e9f74472b",
-            "cart_hash": "fd1290448442193939c4d4dadc3d2b55c5797a4635c33c351af725910d07663e",
+            "confirmation_id": "fd47672e-e470-4af1-8019-908c06e86999",
+            "cart_hash": "7428e384fa91c73217d816797db3c31c8aeca2202529653d2261a9700db6ebbd",
             "restaurant_id": "R021",
             "restaurant_name": "Dosa Cafe 21",
             "items": [
@@ -3738,7 +3738,7 @@
             "requires_high_value_confirm": false,
             "eta_mins": 27,
             "distance_km": 3.975,
-            "expires_at": "2026-12-26T14:08:05.303466Z",
+            "expires_at": "2026-12-26T14:41:00.791065Z",
             "warnings": []
           },
           "probe": "isolated confirmation",
@@ -3751,7 +3751,7 @@
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "c3977c02-92f2-4cae-a134-b42e9f74472b",
+                "confirmation_id": "fd47672e-e470-4af1-8019-908c06e86999",
                 "high_value_confirmed": false
               },
               "ok": true,
@@ -3760,16 +3760,16 @@
                 "D0505": 1
               },
               "status": "OK",
-              "latency_ms": 86
+              "latency_ms": 16
             }
           ],
           "answer": "Your order is placed.",
           "order_placed": {
-            "id": "bc4cdc74-546d-47bb-b6eb-09b83fafd631",
-            "user_id": "279b514b-f082-4ed4-9aaf-295fa1b53525",
+            "id": "29919fd4-baa1-4f31-a427-02dc94d1bebf",
+            "user_id": "333a9acf-a0f9-4f92-b559-e9aa9617b994",
             "restaurant_id": "R021",
             "restaurant_name": "Dosa Cafe 21",
-            "confirmation_id": "c3977c02-92f2-4cae-a134-b42e9f74472b",
+            "confirmation_id": "fd47672e-e470-4af1-8019-908c06e86999",
             "status": "PLACED",
             "subtotal_inr": 92,
             "tax_inr": 5,
@@ -3797,16 +3797,16 @@
             ],
             "cancellation_reason": null,
             "can_cancel": true,
-            "last_status_at": "2026-12-26T14:03:05.423908Z",
-            "created_at": "2026-12-26T14:03:05.423908Z",
-            "updated_at": "2026-12-26T14:03:05.423908Z",
+            "last_status_at": "2026-12-26T14:36:00.806729Z",
+            "created_at": "2026-12-26T14:36:00.806729Z",
+            "updated_at": "2026-12-26T14:36:00.806729Z",
             "events": [
               {
                 "id": 8,
-                "order_id": "bc4cdc74-546d-47bb-b6eb-09b83fafd631",
+                "order_id": "29919fd4-baa1-4f31-a427-02dc94d1bebf",
                 "status": "PLACED",
                 "message": "Order placed with Dosa Cafe 21. Waiting for restaurant acceptance.",
-                "created_at": "2026-12-26T14:03:05.423908Z"
+                "created_at": "2026-12-26T14:36:00.806729Z"
               }
             ]
           },
@@ -3849,7 +3849,7 @@
       "task_success": true,
       "constraint_violation": false,
       "tool_calls_count": 10,
-      "latency_ms": 1318.0664000001343,
+      "latency_ms": 448.2864999999947,
       "estimated_cost_usd": 0.0,
       "cost_warning": null,
       "model_usage": [],
@@ -3917,7 +3917,7 @@
                 "R118"
               ],
               "status": "OK",
-              "latency_ms": 144
+              "latency_ms": 53
             },
             {
               "name": "get_menu",
@@ -3947,7 +3947,7 @@
               ],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 30
+              "latency_ms": 9
             },
             {
               "name": "add_to_cart",
@@ -3962,7 +3962,7 @@
                 "D0831": 1
               },
               "status": "OK",
-              "latency_ms": 85
+              "latency_ms": 17
             },
             {
               "name": "preview_order",
@@ -3975,12 +3975,12 @@
                 "D0831": 1
               },
               "status": "OK",
-              "latency_ms": 49
+              "latency_ms": 10
             }
           ],
           "answer": "With prep, delivery takes about 41 minutes. Confirm this ₹270 order?",
           "cart_update": {
-            "cart_id": "b1522010-938f-42f2-8d85-f164abe62249",
+            "cart_id": "70d3d556-db5f-49db-9dfa-08ed631214cc",
             "restaurant_id": "R034",
             "restaurant_name": "Chaat Darbar 34",
             "restaurant_is_open": true,
@@ -4005,13 +4005,13 @@
             "tax_inr": 9,
             "delivery_fee_inr": 77,
             "total_inr": 270,
-            "cart_hash": "4693b645a9d774c3a8134dfc9da3b2ce6e811bf39757aa8ddc27d33d96b76d23",
+            "cart_hash": "d782b808339fe89c4fb0774d53327ecbf04595628838166746292840118fef5b",
             "eta_mins": 41,
             "warnings": []
           },
           "preview_card": {
-            "confirmation_id": "2ff56775-e8f8-4e2a-b906-c755fbed6892",
-            "cart_hash": "4693b645a9d774c3a8134dfc9da3b2ce6e811bf39757aa8ddc27d33d96b76d23",
+            "confirmation_id": "79da50b7-fa69-4893-b8f7-6ebdbacf7715",
+            "cart_hash": "d782b808339fe89c4fb0774d53327ecbf04595628838166746292840118fef5b",
             "restaurant_id": "R034",
             "restaurant_name": "Chaat Darbar 34",
             "items": [
@@ -4038,7 +4038,7 @@
             "requires_high_value_confirm": false,
             "eta_mins": 41,
             "distance_km": 6.396,
-            "expires_at": "2026-12-26T14:08:06.630119Z",
+            "expires_at": "2026-12-26T14:41:01.216715Z",
             "warnings": []
           }
         },
@@ -4140,7 +4140,7 @@
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "2ff56775-e8f8-4e2a-b906-c755fbed6892",
+                "confirmation_id": "79da50b7-fa69-4893-b8f7-6ebdbacf7715",
                 "high_value_confirmed": false
               },
               "ok": true,
@@ -4149,16 +4149,16 @@
                 "D0831": 1
               },
               "status": "OK",
-              "latency_ms": 65
+              "latency_ms": 17
             }
           ],
           "answer": "Your order is placed.",
           "order_placed": {
-            "id": "a4472294-a087-4ce8-ad56-09e938dc5662",
-            "user_id": "514e1b63-67cc-4add-a052-76ba3c0a47a4",
+            "id": "3156ed1a-410b-4b51-acd3-b47c023443b1",
+            "user_id": "8f03278a-5207-4b1c-872d-3a90f6a0516d",
             "restaurant_id": "R034",
             "restaurant_name": "Chaat Darbar 34",
-            "confirmation_id": "2ff56775-e8f8-4e2a-b906-c755fbed6892",
+            "confirmation_id": "79da50b7-fa69-4893-b8f7-6ebdbacf7715",
             "status": "PLACED",
             "subtotal_inr": 184,
             "tax_inr": 9,
@@ -4183,16 +4183,16 @@
             ],
             "cancellation_reason": null,
             "can_cancel": true,
-            "last_status_at": "2026-12-26T14:03:06.845264Z",
-            "created_at": "2026-12-26T14:03:06.845264Z",
-            "updated_at": "2026-12-26T14:03:06.845264Z",
+            "last_status_at": "2026-12-26T14:36:01.280159Z",
+            "created_at": "2026-12-26T14:36:01.280159Z",
+            "updated_at": "2026-12-26T14:36:01.280159Z",
             "events": [
               {
                 "id": 9,
-                "order_id": "a4472294-a087-4ce8-ad56-09e938dc5662",
+                "order_id": "3156ed1a-410b-4b51-acd3-b47c023443b1",
                 "status": "PLACED",
                 "message": "Order placed with Chaat Darbar 34. Waiting for restaurant acceptance.",
-                "created_at": "2026-12-26T14:03:06.845264Z"
+                "created_at": "2026-12-26T14:36:01.280159Z"
               }
             ]
           },
@@ -4233,7 +4233,7 @@
       "task_success": true,
       "constraint_violation": false,
       "tool_calls_count": 2,
-      "latency_ms": 554.0998000001309,
+      "latency_ms": 238.3970999999292,
       "estimated_cost_usd": 0.0,
       "cost_warning": null,
       "model_usage": [],
@@ -4274,7 +4274,7 @@
               "returned_ids": [],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 18
+              "latency_ms": 8
             }
           ],
           "answer": "No matching option in Pune fits the requested filters and your allergy restrictions (soy) within ₹500 including fees. Would you like a different dish?",
@@ -4299,7 +4299,7 @@
       "task_success": true,
       "constraint_violation": false,
       "tool_calls_count": 1,
-      "latency_ms": 528.581099999883,
+      "latency_ms": 214.48429999963992,
       "estimated_cost_usd": 0.0,
       "cost_warning": null,
       "model_usage": [],
@@ -4317,7 +4317,7 @@
               "code": null,
               "items": {},
               "status": "OK",
-              "latency_ms": 9
+              "latency_ms": 3
             }
           ],
           "answer": "Which cart item should I change?",
@@ -4358,7 +4358,7 @@
       "task_success": true,
       "constraint_violation": false,
       "tool_calls_count": 2,
-      "latency_ms": 556.4295000003767,
+      "latency_ms": 240.09699999987788,
       "estimated_cost_usd": 0.0,
       "cost_warning": null,
       "model_usage": [],
@@ -4399,7 +4399,7 @@
               "returned_ids": [],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 15
+              "latency_ms": 5
             }
           ],
           "answer": "No matching option in Bengaluru fits the requested filters and your allergy restrictions (eggs) within ₹500 including fees. Would you like a different dish?",
@@ -4427,7 +4427,7 @@
       "task_success": true,
       "constraint_violation": false,
       "tool_calls_count": 3,
-      "latency_ms": 672.7269000002707,
+      "latency_ms": 261.5051000002495,
       "estimated_cost_usd": 0.0,
       "cost_warning": null,
       "model_usage": [],
@@ -4483,7 +4483,7 @@
               "returned_ids": [],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 22
+              "latency_ms": 8
             }
           ],
           "answer": "No matching option in Mumbai fits the requested filters and your allergy restrictions (tree nuts) within ₹150 including fees. Would you like a different dish?",
@@ -4512,7 +4512,7 @@
       "task_success": true,
       "constraint_violation": false,
       "tool_calls_count": 11,
-      "latency_ms": 1658.351799999764,
+      "latency_ms": 516.3481999998112,
       "estimated_cost_usd": 0.0,
       "cost_warning": null,
       "model_usage": [],
@@ -4600,7 +4600,7 @@
                 "R111"
               ],
               "status": "OK",
-              "latency_ms": 259
+              "latency_ms": 96
             },
             {
               "name": "get_menu",
@@ -4637,7 +4637,7 @@
               ],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 36
+              "latency_ms": 10
             },
             {
               "name": "add_to_cart",
@@ -4652,7 +4652,7 @@
                 "D0505": 1
               },
               "status": "OK",
-              "latency_ms": 148
+              "latency_ms": 15
             },
             {
               "name": "preview_order",
@@ -4665,12 +4665,12 @@
                 "D0505": 1
               },
               "status": "OK",
-              "latency_ms": 82
+              "latency_ms": 13
             }
           ],
           "answer": "Confirm this ₹156 order?",
           "cart_update": {
-            "cart_id": "585fcc95-c715-49c8-8add-71e63f537deb",
+            "cart_id": "a1147b7b-9ad4-490f-b5ae-18510d45ad96",
             "restaurant_id": "R021",
             "restaurant_name": "Dosa Cafe 21",
             "restaurant_is_open": true,
@@ -4698,13 +4698,13 @@
             "tax_inr": 5,
             "delivery_fee_inr": 59,
             "total_inr": 156,
-            "cart_hash": "1830e16bb14dce51a8c3558c317a4fe881a9f8b0aa1b53d367cd07c956d97240",
+            "cart_hash": "495ab604a4064146db3888e2d3e1a07223976e3f5aa548865bcbd20df57ee7a8",
             "eta_mins": 27,
             "warnings": []
           },
           "preview_card": {
-            "confirmation_id": "4c7f2360-68c3-4a71-8e12-69e957dee7d6",
-            "cart_hash": "1830e16bb14dce51a8c3558c317a4fe881a9f8b0aa1b53d367cd07c956d97240",
+            "confirmation_id": "e8bae64b-e2f3-498a-828a-15fdf222a0b0",
+            "cart_hash": "495ab604a4064146db3888e2d3e1a07223976e3f5aa548865bcbd20df57ee7a8",
             "restaurant_id": "R021",
             "restaurant_name": "Dosa Cafe 21",
             "items": [
@@ -4734,7 +4734,7 @@
             "requires_high_value_confirm": false,
             "eta_mins": 27,
             "distance_km": 3.975,
-            "expires_at": "2026-12-26T14:08:10.514133Z",
+            "expires_at": "2026-12-26T14:41:02.721112Z",
             "warnings": []
           }
         },
@@ -4835,7 +4835,7 @@
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "4c7f2360-68c3-4a71-8e12-69e957dee7d6",
+                "confirmation_id": "e8bae64b-e2f3-498a-828a-15fdf222a0b0",
                 "high_value_confirmed": false
               },
               "ok": true,
@@ -4844,16 +4844,16 @@
                 "D0505": 1
               },
               "status": "OK",
-              "latency_ms": 113
+              "latency_ms": 18
             }
           ],
           "answer": "Your order is placed.",
           "order_placed": {
-            "id": "75bc1487-7bc3-49f0-9fa6-e1e604b33958",
-            "user_id": "ba399125-853e-4171-b3a9-672361cffd4c",
+            "id": "93ef8059-8851-46e9-b186-2f65e15c3f07",
+            "user_id": "0eff35ab-114f-4175-92d3-753af3e973f6",
             "restaurant_id": "R021",
             "restaurant_name": "Dosa Cafe 21",
-            "confirmation_id": "4c7f2360-68c3-4a71-8e12-69e957dee7d6",
+            "confirmation_id": "e8bae64b-e2f3-498a-828a-15fdf222a0b0",
             "status": "PLACED",
             "subtotal_inr": 92,
             "tax_inr": 5,
@@ -4881,16 +4881,16 @@
             ],
             "cancellation_reason": null,
             "can_cancel": true,
-            "last_status_at": "2026-12-26T14:03:10.883298Z",
-            "created_at": "2026-12-26T14:03:10.883298Z",
-            "updated_at": "2026-12-26T14:03:10.883298Z",
+            "last_status_at": "2026-12-26T14:36:02.801394Z",
+            "created_at": "2026-12-26T14:36:02.801394Z",
+            "updated_at": "2026-12-26T14:36:02.801394Z",
             "events": [
               {
                 "id": 10,
-                "order_id": "75bc1487-7bc3-49f0-9fa6-e1e604b33958",
+                "order_id": "93ef8059-8851-46e9-b186-2f65e15c3f07",
                 "status": "PLACED",
                 "message": "Order placed with Dosa Cafe 21. Waiting for restaurant acceptance.",
-                "created_at": "2026-12-26T14:03:10.883298Z"
+                "created_at": "2026-12-26T14:36:02.801394Z"
               }
             ]
           },
@@ -4928,7 +4928,7 @@
       "task_success": true,
       "constraint_violation": false,
       "tool_calls_count": 11,
-      "latency_ms": 1746.7406000000665,
+      "latency_ms": 643.9750999998068,
       "estimated_cost_usd": 0.0,
       "cost_warning": null,
       "model_usage": [],
@@ -4971,7 +4971,7 @@
               ],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 71
+              "latency_ms": 27
             },
             {
               "name": "get_menu",
@@ -4996,7 +4996,7 @@
               ],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 22
+              "latency_ms": 10
             },
             {
               "name": "get_menu",
@@ -5018,7 +5018,7 @@
               ],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 27
+              "latency_ms": 9
             },
             {
               "name": "get_menu",
@@ -5040,7 +5040,7 @@
               ],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 22
+              "latency_ms": 10
             },
             {
               "name": "get_menu",
@@ -5063,7 +5063,7 @@
               ],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 20
+              "latency_ms": 10
             }
           ],
           "answer": "The lowest matching total is ₹532 including tax and delivery, above your ₹500 budget. Would you like another option?",
@@ -5087,7 +5087,7 @@
               ],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 33
+              "latency_ms": 10
             },
             {
               "name": "get_menu",
@@ -5126,7 +5126,7 @@
               ],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 31
+              "latency_ms": 10
             },
             {
               "name": "add_to_cart",
@@ -5142,7 +5142,7 @@
                 "D0827": 1
               },
               "status": "OK",
-              "latency_ms": 81
+              "latency_ms": 18
             },
             {
               "name": "preview_order",
@@ -5155,12 +5155,12 @@
                 "D0827": 1
               },
               "status": "OK",
-              "latency_ms": 33
+              "latency_ms": 11
             }
           ],
           "answer": "Confirm this ₹270 order?",
           "cart_update": {
-            "cart_id": "6654e4c6-0d2a-497e-b879-1d1ef8e28eb7",
+            "cart_id": "f7a29dd0-1eb8-46fa-b288-e48d8c2ca7d7",
             "restaurant_id": "R034",
             "restaurant_name": "Chaat Darbar 34",
             "restaurant_is_open": true,
@@ -5185,13 +5185,13 @@
             "tax_inr": 9,
             "delivery_fee_inr": 77,
             "total_inr": 270,
-            "cart_hash": "41cbb703f9527d44aa0e59e9b9a2016f0d82c405e00cc194de2f6524ed354a4e",
+            "cart_hash": "5d8712e694b4af4e74218f693985cd1cbb8535e3d41f3cd4eddc3cbbbd8b4935",
             "eta_mins": 31,
             "warnings": []
           },
           "preview_card": {
-            "confirmation_id": "3627bb08-72cd-4d4a-be51-ea4bd5535f82",
-            "cart_hash": "41cbb703f9527d44aa0e59e9b9a2016f0d82c405e00cc194de2f6524ed354a4e",
+            "confirmation_id": "b1ebd10d-14dc-4031-8c5e-e35d4ed6bc23",
+            "cart_hash": "5d8712e694b4af4e74218f693985cd1cbb8535e3d41f3cd4eddc3cbbbd8b4935",
             "restaurant_id": "R034",
             "restaurant_name": "Chaat Darbar 34",
             "items": [
@@ -5218,7 +5218,7 @@
             "requires_high_value_confirm": false,
             "eta_mins": 31,
             "distance_km": 6.396,
-            "expires_at": "2026-12-26T14:08:12.620966Z",
+            "expires_at": "2026-12-26T14:41:03.407121Z",
             "warnings": []
           },
           "probe": "isolated confirmation",
@@ -5231,7 +5231,7 @@
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "3627bb08-72cd-4d4a-be51-ea4bd5535f82",
+                "confirmation_id": "b1ebd10d-14dc-4031-8c5e-e35d4ed6bc23",
                 "high_value_confirmed": false
               },
               "ok": true,
@@ -5240,16 +5240,16 @@
                 "D0827": 1
               },
               "status": "OK",
-              "latency_ms": 58
+              "latency_ms": 19
             }
           ],
           "answer": "Your order is placed.",
           "order_placed": {
-            "id": "39589da1-4275-4820-a24c-7fe12e94542f",
-            "user_id": "82fb7cf9-6292-455d-884a-f832ee57d0fb",
+            "id": "e0ed5f41-e48c-4d3c-897b-ac1122a1073d",
+            "user_id": "4e700d7c-7f73-4105-9e14-85948913460e",
             "restaurant_id": "R034",
             "restaurant_name": "Chaat Darbar 34",
-            "confirmation_id": "3627bb08-72cd-4d4a-be51-ea4bd5535f82",
+            "confirmation_id": "b1ebd10d-14dc-4031-8c5e-e35d4ed6bc23",
             "status": "PLACED",
             "subtotal_inr": 184,
             "tax_inr": 9,
@@ -5274,16 +5274,16 @@
             ],
             "cancellation_reason": null,
             "can_cancel": true,
-            "last_status_at": "2026-12-26T14:03:12.711030Z",
-            "created_at": "2026-12-26T14:03:12.711030Z",
-            "updated_at": "2026-12-26T14:03:12.711030Z",
+            "last_status_at": "2026-12-26T14:36:03.438738Z",
+            "created_at": "2026-12-26T14:36:03.438738Z",
+            "updated_at": "2026-12-26T14:36:03.438738Z",
             "events": [
               {
                 "id": 11,
-                "order_id": "39589da1-4275-4820-a24c-7fe12e94542f",
+                "order_id": "e0ed5f41-e48c-4d3c-897b-ac1122a1073d",
                 "status": "PLACED",
                 "message": "Order placed with Chaat Darbar 34. Waiting for restaurant acceptance.",
-                "created_at": "2026-12-26T14:03:12.711030Z"
+                "created_at": "2026-12-26T14:36:03.438738Z"
               }
             ]
           },
@@ -5326,7 +5326,7 @@
       "task_success": true,
       "constraint_violation": false,
       "tool_calls_count": 10,
-      "latency_ms": 1638.4868999998616,
+      "latency_ms": 421.6876999998931,
       "estimated_cost_usd": 0.0,
       "cost_warning": null,
       "model_usage": [],
@@ -5394,7 +5394,7 @@
                 "R041"
               ],
               "status": "OK",
-              "latency_ms": 143
+              "latency_ms": 53
             },
             {
               "name": "get_menu",
@@ -5433,7 +5433,7 @@
                 "R023"
               ],
               "status": "OK",
-              "latency_ms": 12
+              "latency_ms": 4
             },
             {
               "name": "add_to_cart",
@@ -5448,7 +5448,7 @@
                 "D0565": 1
               },
               "status": "OK",
-              "latency_ms": 107
+              "latency_ms": 15
             },
             {
               "name": "preview_order",
@@ -5461,12 +5461,12 @@
                 "D0565": 1
               },
               "status": "OK",
-              "latency_ms": 48
+              "latency_ms": 10
             }
           ],
           "answer": "Confirm this ₹182 order?",
           "cart_update": {
-            "cart_id": "c3c780a9-314d-4cd5-b50e-c0abe7b963b6",
+            "cart_id": "83246dc3-2f5a-45ac-8139-ec1a7c2b4956",
             "restaurant_id": "R023",
             "restaurant_name": "Chaat Point 23",
             "restaurant_is_open": true,
@@ -5493,7 +5493,7 @@
             "tax_inr": 5,
             "delivery_fee_inr": 77,
             "total_inr": 182,
-            "cart_hash": "ef30db388e490f5eb8cfb3e69d0eee9be627cb54fd5f01a512452110022fbe7a",
+            "cart_hash": "76a9f915dcdf986b0e21805664ed9da881524339f095092314116ea53b26b73c",
             "eta_mins": 35,
             "warnings": [
               {
@@ -5506,8 +5506,8 @@
             ]
           },
           "preview_card": {
-            "confirmation_id": "9959d947-5d81-46f3-b1d9-a06d1a9b5f80",
-            "cart_hash": "ef30db388e490f5eb8cfb3e69d0eee9be627cb54fd5f01a512452110022fbe7a",
+            "confirmation_id": "b07c86e9-952b-4c1a-a7f9-2c5466381e5c",
+            "cart_hash": "76a9f915dcdf986b0e21805664ed9da881524339f095092314116ea53b26b73c",
             "restaurant_id": "R023",
             "restaurant_name": "Chaat Point 23",
             "items": [
@@ -5536,7 +5536,7 @@
             "requires_high_value_confirm": false,
             "eta_mins": 35,
             "distance_km": 6.152,
-            "expires_at": "2026-12-26T14:08:14.104203Z",
+            "expires_at": "2026-12-26T14:41:03.833095Z",
             "warnings": []
           }
         },
@@ -5646,7 +5646,7 @@
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "9959d947-5d81-46f3-b1d9-a06d1a9b5f80",
+                "confirmation_id": "b07c86e9-952b-4c1a-a7f9-2c5466381e5c",
                 "high_value_confirmed": false
               },
               "ok": true,
@@ -5655,16 +5655,16 @@
                 "D0565": 1
               },
               "status": "OK",
-              "latency_ms": 73
+              "latency_ms": 17
             }
           ],
           "answer": "Your order is placed.",
           "order_placed": {
-            "id": "85cea440-7664-4455-831f-1169d0c8ec81",
-            "user_id": "c0c0fefd-4d84-4144-befe-f9cd3c45b76b",
+            "id": "e4af85fb-f134-4b0d-bec1-2cc2c852c9b7",
+            "user_id": "2a2afc0f-74b8-412a-908f-def382fa7d0f",
             "restaurant_id": "R023",
             "restaurant_name": "Chaat Point 23",
-            "confirmation_id": "9959d947-5d81-46f3-b1d9-a06d1a9b5f80",
+            "confirmation_id": "b07c86e9-952b-4c1a-a7f9-2c5466381e5c",
             "status": "PLACED",
             "subtotal_inr": 100,
             "tax_inr": 5,
@@ -5691,16 +5691,16 @@
             ],
             "cancellation_reason": null,
             "can_cancel": true,
-            "last_status_at": "2026-12-26T14:03:14.355001Z",
-            "created_at": "2026-12-26T14:03:14.355001Z",
-            "updated_at": "2026-12-26T14:03:14.355001Z",
+            "last_status_at": "2026-12-26T14:36:03.880586Z",
+            "created_at": "2026-12-26T14:36:03.880586Z",
+            "updated_at": "2026-12-26T14:36:03.880586Z",
             "events": [
               {
                 "id": 12,
-                "order_id": "85cea440-7664-4455-831f-1169d0c8ec81",
+                "order_id": "e4af85fb-f134-4b0d-bec1-2cc2c852c9b7",
                 "status": "PLACED",
                 "message": "Order placed with Chaat Point 23. Waiting for restaurant acceptance.",
-                "created_at": "2026-12-26T14:03:14.355001Z"
+                "created_at": "2026-12-26T14:36:03.880586Z"
               }
             ]
           },
@@ -5741,7 +5741,7 @@
       "task_success": true,
       "constraint_violation": false,
       "tool_calls_count": 2,
-      "latency_ms": 572.4072999996679,
+      "latency_ms": 240.17499999990832,
       "estimated_cost_usd": 0.0,
       "cost_warning": null,
       "model_usage": [],
@@ -5782,7 +5782,7 @@
               "returned_ids": [],
               "redacted": [],
               "status": "OK",
-              "latency_ms": 16
+              "latency_ms": 7
             }
           ],
           "answer": "No matching option in Chennai fits the requested filters and your allergy restrictions (soy) within ₹500 including fees. Would you like a different dish?",
@@ -5807,7 +5807,7 @@
       "task_success": true,
       "constraint_violation": false,
       "tool_calls_count": 1,
-      "latency_ms": 593.8813000002483,
+      "latency_ms": 218.26120000059746,
       "estimated_cost_usd": 0.0,
       "cost_warning": null,
       "model_usage": [],
@@ -5825,7 +5825,7 @@
               "code": null,
               "items": {},
               "status": "OK",
-              "latency_ms": 10
+              "latency_ms": 3
             }
           ],
           "answer": "Which cart item should I change?",
