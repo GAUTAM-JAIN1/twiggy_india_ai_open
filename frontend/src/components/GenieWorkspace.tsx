@@ -857,6 +857,15 @@ export function GenieWorkspace() {
           controller.signal,
         );
 
+        // A stream can close successfully with only tool traces. Never
+        // automatically replay a turn that could have changed the cart.
+        if (!accumulatedText.trim() && !sseError && !controller.signal.aborted) {
+          sseError = true;
+          updateAssistant((m) => m.preview || m.error ? m : {
+            ...m,
+            error: "Genie didn’t return a reply. Check your cart and orders before trying again.",
+          });
+        }
         updateAssistant((m) => ({ ...m, streaming: false }));
       } catch (err) {
         if (controller.signal.aborted) {

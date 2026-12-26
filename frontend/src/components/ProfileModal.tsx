@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { ApiError } from "@/lib/api";
 import { Shield, Sparkles, UserCheck, X } from "lucide-react";
 import { ALLERGEN_OPTIONS, CITY_OPTIONS, DIET_META } from "@/lib/format";
 import type { DietType, EvalTokenRequest, UserProfile } from "@/lib/types";
@@ -87,6 +88,15 @@ export function ProfileModal({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const [connectionFailed, setConnectionFailed] = useState(false);
+  const [retrying, setRetrying] = useState(false);
+
+  function retryConnection() {
+    setConnectionFailed(false);
+    setRetrying(true);
+    retryHealth();
+  }
+
   // Profile / Persona state
   const [name, setName] = useState(user?.name || "Aarav Sharma");
   const [address, setAddress] = useState(user?.address ?? "");
@@ -126,12 +136,22 @@ export function ProfileModal({
 
   const runAction = async (fn: () => Promise<void>) => {
     setError(null);
+    setConnectionFailed(false);
+    setRetrying(false);
     setLoading(true);
     try {
       await fn();
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Operation failed");
+      if (
+        err instanceof TypeError ||
+        (err instanceof Error && err.name === "TimeoutError") ||
+        (err instanceof ApiError && [502, 503, 504].includes(err.status))
+      ) {
+        setConnectionFailed(true);
+      } else {
+        setError(err instanceof Error ? err.message : "Operation failed");
+      }
     } finally {
       setLoading(false);
     }
@@ -177,11 +197,11 @@ export function ProfileModal({
           )}
         </div>
 
-        {!user && !online && (
+        {(connectionFailed || (!user && !online) || retrying) && (
           <div role="status" className="px-5 py-2 text-sm">
-            {online === undefined ? "Connecting to Genie…" : (
-              <>Server unavailable. <button type="button" className="underline" onClick={retryHealth}>Retry</button></>
-            )}
+            {connectionFailed || online === false ? (
+              <>Couldn’t reach Genie. <button type="button" className="underline" onClick={retryConnection}>Retry</button></>
+            ) : online ? "Connected. Submit again to continue." : "Connecting to Genie… The server may take a minute to start."}
           </div>
         )}
         {!user && typeof window !== "undefined" && location.hash.startsWith("#group=") && (

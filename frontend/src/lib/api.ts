@@ -84,11 +84,12 @@ export async function checkHealth(): Promise<{
   dishes: number;
   mcp_endpoint: string;
 }> {
-  return apiRequest("/health", { signal: AbortSignal.timeout(10000) });
+  return apiRequest("/health", { signal: AbortSignal.timeout(20000) });
 }
 
 export async function issueEvalToken(req: EvalTokenRequest): Promise<{ token: string }> {
   return apiRequest("/api/eval/token", {
+    signal: AbortSignal.timeout(65000),
     method: "POST",
     body: JSON.stringify(req),
   });
@@ -96,6 +97,7 @@ export async function issueEvalToken(req: EvalTokenRequest): Promise<{ token: st
 
 export async function login(email: string, password: string): Promise<AuthTokenResponse> {
   return apiRequest("/api/auth/login", {
+    signal: AbortSignal.timeout(65000),
     method: "POST",
     body: JSON.stringify({ email, password }),
   });
@@ -112,6 +114,7 @@ export async function signup(payload: {
   default_budget: number;
 }): Promise<AuthTokenResponse> {
   return apiRequest("/api/auth/signup", {
+    signal: AbortSignal.timeout(65000),
     method: "POST",
     body: JSON.stringify(payload),
   });
