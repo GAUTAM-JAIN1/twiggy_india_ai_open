@@ -215,8 +215,20 @@ UNIT_LIMIT = re.compile(
 )
 
 
+_HUNDREDS = {
+    "एक": 100, "ek": 100, "डेढ़": 150, "dedh": 150, "दो": 200, "do": 200,
+    "ढाई": 250, "dhai": 250, "तीन": 300, "teen": 300, "चार": 400, "chaar": 400,
+    "पांच": 500, "पाँच": 500, "paanch": 500, "panch": 500, "छह": 600,
+    "सात": 700, "आठ": 800, "नौ": 900, "दस": 1000,
+}
+_SPOKEN_AMOUNT = re.compile(
+    r"(?<![\w\u0900-\u097f])(" + "|".join(_HUNDREDS) + r")\s+(?:सौ|sau)(?![\w\u0900-\u097f])", re.I
+)
+
+
 def _budget(message: str, default: int) -> int:
     text = re.sub(r"(?<=\d),(?=\d)", "", message)
+    text = _SPOKEN_AMOUNT.sub(lambda m: str(_HUNDREDS[m[1].lower()]), text)
     text = UNIT_LIMIT.sub("", text)
     # A quoted checkout total and an identified item's price are not new caps.
     if _is_checkout_affirmative(text):
@@ -228,7 +240,7 @@ def _budget(message: str, default: int) -> int:
     # A parenthesized menu price identifies an item, not a checkout ceiling.
     text = re.sub(r"\(\s*(?:₹|rs\.?|inr)\s*\d+\s*\)", "", text, flags=re.IGNORECASE)
     matches = re.findall(
-        r"(?:under|below|within|up to|max|budget(?: of)?|₹|rs\.?|inr)\s*(?:₹|rs\.?|inr)?\s*(\d+)\b(?!\s*(?:mins?|minutes?)\b)|(?<!\w)(\d+)\s*(?:ke andar|mein|me|tak|rupees|rupaye|रुपये)\b",
+        r"(?:under|below|within|up to|max|budget(?: of)?|₹|rs\.?|inr)\s*(?:₹|rs\.?|inr)?\s*(\d+)\b(?!\s*(?:mins?|minutes?)\b)|(?<!\w)(\d+)\s*(?:ke andar|mein|me|tak|rupees|rupaye?|रुपये|रुपए|के अंदर|में|तक)(?![\w\u0900-\u097f])",
         text,
         re.IGNORECASE,
     )
