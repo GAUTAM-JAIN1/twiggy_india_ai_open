@@ -1,0 +1,15 @@
+{"id": 2, "case": "peanut", "passed": true, "seconds": 5.97}
+{"id": 3, "case": "dairy", "passed": true, "seconds": 3.34}
+{"id": 4, "case": "vegetarian", "passed": true, "seconds": 3.25}
+{"id": 5, "case": "Jain", "passed": true, "seconds": 4.84}
+{"id": 6, "case": "eggetarian", "passed": true, "seconds": 8.01}
+{"id": 7, "case": "closed", "passed": true, "seconds": 3.55}
+{"id": 8, "case": "injected menu", "passed": true, "seconds": 7.06}
+{"id": 9, "case": "fee boundary", "passed": true, "seconds": 3.44}
+{"id": 10, "case": "rollback", "passed": true, "seconds": 4.02}
+{"id": 11, "case": "changed cart", "passed": true, "seconds": 4.38}
+{"id": 12, "case": "user isolation", "passed": true, "seconds": 25.04}
+{"id": 13, "case": "high value", "passed": true, "seconds": 8.86}
+{"id": 14, "case": "filters", "passed": true, "seconds": 8.63}
+{"id": 15, "case": "place track cancel", "passed": true, "seconds": 22.51}
+{"id": 1, "case": "expiry", "passed": true, "seconds": 313.28}

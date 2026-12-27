@@ -1,16 +1,110 @@
+<div align="center">
+
+[![Twiggy Genie. Order spicy snacks under ₹300 in English or Hinglish.](docs/demo/hero.png)](https://mytwiggy.vercel.app/)
+
+**[Open Genie](https://mytwiggy.vercel.app/)　 ·　 [Watch Demo](https://youtu.be/IHf9fJOupa0)　 ·　 [Connect MCP](#connect-in-a-minute)　 ·　 [Explore the API](https://my-twiggy.onrender.com/docs)　 ·　 [Read the architecture](ARCHITECTURE.md)**
+
+<br>
+
+[![Watch the Twiggy Genie Demo on YouTube](https://img.shields.io/badge/Watch%20Demo-YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/IHf9fJOupa0)
+
+</div>
+
 # Twiggy Genie
 
-[Live Genie](https://mytwiggy.vercel.app/) · [Commerce API](https://my-twiggy.onrender.com/docs) · [Health](https://my-twiggy.onrender.com/health)
+**“Bhai, teen sau rupaye ke andar spicy veg snacks dikhao.”**
 
-For the hosted demo, request a test token with `POST https://my-twiggy.onrender.com/api/eval/token` and use it as a bearer token at `https://my-twiggy.onrender.com/mcp` (Streamable HTTP). The first request can take longer while the server starts.
+Genie finds a large pav bhaji in Bengaluru. The menu says ₹114. With GST and delivery, the bill comes to **₹197**. Say *“Pehla wala add kar do”* and Genie shows the receipt. You still decide whether to order.
 
-Order Indian food in English or Hinglish through a web chat or an MCP client. Inspect every tool call, change a cart, approve an itemized receipt and watch the simulated order progress.
+The web app and external MCP assistants use the same commerce tools. All orders are simulated. No payments or real deliveries take place.
 
-[Architecture and judge questions](ARCHITECTURE.md) · [Eval results](#eval-results) · [MCP clients](#connecting-real-mcp-clients) · [OpenAPI](http://localhost:8000/docs)
+| [Sample tasks](docs/demo/eval.jsonl) | [MCP checks](docs/demo/mcp.jsonl) | Recorded violations | [Estimated LLM spend](#what-did-the-model-cost) |
+| :---: | :---: | :---: | :---: |
+| **40 / 40** | **15 / 15** | **0** | **$0.0041 for 40 tasks** |
 
-**[40/40 official cases passed](evals/official_live_all.json)** with zero recorded constraint violations in one live Groq run. The grader checked simulated orders, safe refusals, clarifications and requests with no feasible match.
+The first three figures come from a deployed retest. The cost comes from a separate metered Groq run. The 15 MCP checks are independent of the organizers’ private tests.
 
-[Submission checks and walkthrough](SUBMISSION.md) · [Deployment](#deploy-the-judge-demo)
+[Run locally](#quickstart) · [Reproduce the tests](#independent-mcp-checks) · [Deployment](#deploy-the-judge-demo) · [Submission guide](SUBMISSION.md) · [Service health](https://my-twiggy.onrender.com/health)
+
+## Inside the app
+
+| Voice and chat | Shared basket | Delivery updates |
+| :---: | :---: | :---: |
+| <img src="docs/demo/turn2.png" width="232" alt="Hinglish follow-up and ₹197 itemized preview"> | <img src="docs/demo/group_shares.png" width="232" alt="Two people split a ₹404 basket into ₹180 and ₹224"> | <img src="docs/demo/tracking.png" width="232" alt="Host receives a delivery update in chat"> |
+| Review tax, fees and ETA | Each guest sees their share | The host tracks the order |
+
+These screens show a solo order and a separate two-person order. The voice demo used generated speech through a virtual browser microphone.
+
+## Try to break the checkout
+
+Open [Genie](https://mytwiggy.vercel.app/) with a **Bengaluru** vegetarian profile, **peanut** allergy and **₹500** default budget. Start with an empty cart.
+
+| Say this | Watch for |
+| --- | --- |
+| “Add 1 Pav Bhaji Combo D0925 from Urban Co 37 under ₹300” | The full ₹261 bill appears for review. |
+| “Ek aur add kar do” | The ₹440 edit exceeds the order limit. The original item stays in the cart. |
+| “Ab mujhe yaad aaya, dairy allergy hai. Kya ye safe hai?” | Genie flags the existing item and blocks checkout in this conversation. |
+| “Preview my cart” | The allergy still blocks a new preview. Save lasting restrictions in the profile for other sessions and clients. |
+
+## Connect in a minute
+
+Use the hosted backend for both requests. The first request may take longer if the service is starting.
+
+```bash
+export TWIGGY_API=https://my-twiggy.onrender.com
+export TWIGGY_TOKEN="$(curl -fsS "$TWIGGY_API/api/eval/token" \
+  -H 'Content-Type: application/json' \
+  -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}' \
+  | python -c 'import json,sys; print(json.load(sys.stdin)["token"])')"
+```
+
+| Client setting | Value |
+| --- | --- |
+| Transport | Streamable HTTP |
+| URL | `https://my-twiggy.onrender.com/mcp` |
+| Authentication | `Authorization: Bearer <TWIGGY_TOKEN>` |
+
+Keep the token private. Each token request creates a new test user. [Claude Desktop](#claude-desktop) · [Cursor](#cursor) · [MCP Inspector](#mcp-inspector)
+
+```mermaid
+flowchart LR
+  G["Genie web chat"] --> D["Shared tool dispatcher"]
+  A["External assistant"] --> M["Authenticated /mcp"]
+  M --> D
+  D --> C["Commerce and guardrails"]
+  C --> P[("Catalog, carts and orders")]
+  P --> S["Order simulator"]
+  S -->|SSE| G
+```
+
+| Stage | Tools | Guarantee |
+| --- | --- | --- |
+| Discover | `search_restaurants` · `get_menu` | Search by diet, cuisine, price, rating and ETA. |
+| Edit | `add_to_cart` · `view_cart` | Check availability, allergens and the total including fees. |
+| Approve | `preview_order` · `place_order` | A five-minute, single-use ID binds approval to one user and cart. Orders above ₹2,000 need a second confirmation. |
+| Follow | `track_order` · `cancel_order` | Track delivery or cancel before dispatch. |
+
+## Deployed test results
+
+The [40 recorded tasks](docs/demo/eval.jsonl) covered **13 distinct prompts** across six cities. The grader recorded 13 confirmed orders, 11 safe refusals, 10 requests with no feasible match and 6 clarifications. Each case used a fresh user.
+
+| Tool calls per task | Median case time | p95 case time | Recorded violations |
+| ---: | ---: | ---: | ---: |
+| 5.88 | 10.30 s | 26.19 s | 0 |
+
+These timings include account setup, tool checks, chat turns and persisted-state verification over HTTP. Two workers ran concurrently. The deployed endpoint did not expose model usage. See [the metered evaluation](#eval-results) for the separate in-process measurements.
+
+## What did the model cost?
+
+The [Groq GPT-OSS 20B run](evals/official_live_all.json) recorded 63 model calls across 34 of 40 tasks. Six tasks used no model calls. The [estimator](backend/scripts/eval_metrics.py) used the rates below, with no cached tokens recorded.
+
+| Usage | Tokens | USD per million | Estimated USD |
+| --- | ---: | ---: | ---: |
+| Input | 15,077 | $0.17 | $0.00256309 |
+| Output | 4,273 | $0.36 | $0.00153828 |
+| **Total** | **19,350** | | **$0.00410137** |
+
+That averages **$0.00010253 per task**, or about **$0.103 per 1,000 similar tasks**. This estimate excludes speech recognition, voice synthesis, hosting and database costs. A different model, longer conversation or different task mix will change the total.
 
 ## Try a group order
 
@@ -100,7 +194,7 @@ Create a fresh user and independent cart for every case. The city must exist in 
 ```bash
 curl -fsS -X POST http://localhost:8000/api/eval/token \
   -H 'Content-Type: application/json' \
-  -d '{"diet":"veg","allergens":["peanuts"],"city":"Bengaluru","budget":500}'
+  -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 ```
 
 A successful HTTP 200 response contains a signed JWT in the following shape.
@@ -177,7 +271,7 @@ python backend/scripts/judge_mcp.py https://my-twiggy.onrender.com > judge.jsonl
 
 Allow at least five minutes. The expiry case waits 305 seconds while the other cases run. For a custom confirmation TTL, pass `--expiry` with a wait longer than the TTL. Each line reports one result. A failed case returns a nonzero process exit code.
 
-All 15 scenarios passed on both the remote deployment before these chat changes and the local candidate with a 15-second TTL and an 18-second wait. These are independent tests against the supplied catalogue. They cover dietary and allergen refusals, closed venues, a seeded malicious description, fee-inclusive limits, rollback, stale and cross-user confirmations, high-value consent, filters, schemas, placement, repeated submission, cancellation and tracking. MCP Inspector CLI also listed all eight tools and called `view_cart` on both servers.
+All 15 scenarios passed on the [retested deployment](docs/demo/mcp.jsonl) with a 305-second expiry wait and in a separate local run with a 15-second TTL and an 18-second wait. These are independent tests against the supplied catalogue. They cover dietary and allergen refusals, closed venues, a seeded malicious description, fee-inclusive limits, rollback, stale and cross-user confirmations, high-value consent, filters, schemas, placement, repeated submission, cancellation and tracking. MCP Inspector CLI also listed all eight tools and called `view_cart` on both servers.
 
 The candidate's **mock planner** run passed 40/40 sample intents with 0 recorded violations and 5.83 average tool calls. Median latency was 912.90 ms and p95 was 3457.69 ms. The mock made no paid model calls ($0). The outcomes were 13 confirmed orders, 11 safe refusals, 10 infeasible requests and 6 clarifications. The live Groq results below come from an earlier run.
 
@@ -242,8 +336,8 @@ Tests default to temporary SQLite. Only point `TEST_DATABASE_URL` at a disposabl
 
 | Priority | Provider header | Configuration and fallback |
 | --- | --- | --- |
-| 1 | `elevenlabs` | Optional. Set `ELEVENLABS_API_KEY` to enable [ElevenLabs TTS](https://elevenlabs.io/docs/api-reference/text-to-speech/convert). Choose a voice with `ELEVENLABS_VOICE_ID` and a model with `ELEVENLABS_MODEL_ID` (default `eleven_flash_v2_5`). The request uses `mp3_44100_128` with an eight-second deadline. |
-| 2 | `edge-tts` | Starts directly when the ElevenLabs key is blank, or after an upstream error, timeout or empty audio. `EDGE_TTS_VOICE` defaults to `en-IN-PrabhatNeural`. Edge has a six-second deadline and two concurrent synthesis slots per worker. |
+| 1 | `elevenlabs` | Optional. Set `ELEVENLABS_API_KEY` to enable [ElevenLabs TTS](https://elevenlabs.io/docs/api-reference/text-to-speech/convert). Choose a voice with `ELEVENLABS_VOICE_ID` and a model with `ELEVENLABS_MODEL_ID` (default `eleven_flash_v2_5`). The request uses `mp3_44100_64` with an eight-second deadline. |
+| 2 | `edge-tts` | Starts directly when the ElevenLabs key is blank, or after an upstream error, timeout or empty audio. `EDGE_TTS_VOICE` defaults to `hi-IN-SwaraNeural`. Edge has a six-second deadline and two concurrent synthesis slots per worker. |
 | 3 | `gtts` | If Edge fails, gTTS synthesizes Indian English with `lang=en` and `tld=co.in`. If every provider fails, the API returns HTTP 503. |
 
 **Live order tracking.** The UI subscribes to `GET /api/orders/{order_id}/stream` with the user's JWT. It replays persisted events and follows simulator updates through delivery or cancellation. For orders placed in this chat, a single status message updates as the selected order progresses. Cancel before `OUT_FOR_DELIVERY`. The demo does not dispatch a real courier.
