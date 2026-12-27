@@ -675,7 +675,10 @@ async def add_to_cart(
     set_quantity: bool = False,
     swap_dish_id: str | None = None,
     max_total_inr: int | None = None,
+    additional_items: dict[str, int] | None = None,
 ) -> CartResponse:
+    if additional_items and (set_quantity or swap_dish_id or dish_id in additional_items or len(additional_items)>24):
+        raise CommerceError("INVALID_BATCH", "Use distinct dishes for a single restaurant addition.")
     await _lock_profile(session, user)
     if quantity < 1 or quantity > 50:
         raise CommerceError("INVALID_QUANTITY", "Quantity must be between 1 and 50.", 400)
@@ -742,19 +745,27 @@ async def add_to_cart(
         session.add(cart)
         await session.flush()
 
-    existing_item = (
-        await session.execute(
-            select(CartItem).where(CartItem.cart_id == cart.id, CartItem.dish_id == dish.id)
+    # Validate the entire basket before committing. Charging each line separately
+    # can give a different result when the free-delivery threshold is crossed.
+    portions = {dish_id: quantity, **(additional_items or {})}
+    for did, amount in portions.items():
+        if not 1 <= amount <= 50:
+            raise CommerceError("INVALID_QUANTITY", "Quantity must be between 1 and 50.")
+        if did != dish_id:
+            extra = await session.get(Dish, did)
+            if not extra or extra.restaurant_id != rest.id or not extra.is_available:
+                raise CommerceError("INVALID_BATCH", "Choose available dishes from one restaurant.")
+            _check_dish(user, extra)
+        existing = await session.scalar(
+            select(CartItem).where(CartItem.cart_id == cart.id, CartItem.dish_id == did)
         )
-    ).scalar_one_or_none()
-
-    if existing_item is not None:
-        next_quantity = quantity if set_quantity else existing_item.quantity + quantity
-        if next_quantity > 50:
-            raise CommerceError("INVALID_QUANTITY", "At most 50 portions of a dish are allowed.")
-        existing_item.quantity = next_quantity
-    else:
-        session.add(CartItem(cart_id=cart.id, dish_id=dish.id, quantity=quantity))
+        if existing is None:
+            session.add(CartItem(cart_id=cart.id, dish_id=did, quantity=amount))
+        else:
+            next_quantity = amount if set_quantity else existing.quantity + amount
+            if next_quantity > 50:
+                raise CommerceError("INVALID_QUANTITY", "At most 50 portions of a dish are allowed.")
+            existing.quantity = next_quantity
 
     cart.updated_at = utc_now()
     return await _save_cart(session, user, max_total_inr)

@@ -186,9 +186,11 @@ async def add_to_cart(
     set_quantity: bool = False,
     swap_dish_id: str | None = None,
     max_total_inr: int | None = None,
+    additional_items: dict[str, int] | None = None,
 ) -> CartResult:
     """Add a dish to the user's single-restaurant cart.
 
+    additional_items maps other same-restaurant dish IDs to quantities in one atomic add.
     Use set_quantity to set an absolute quantity. To swap one item atomically,
     pass the old swap_dish_id and the new dish_id from the same restaurant.
     max_total_inr limits the whole cart including fees and cannot raise profile budget.
@@ -207,6 +209,7 @@ async def add_to_cart(
                 replace_cart=replace_cart,
                 set_quantity=set_quantity,
                 swap_dish_id=swap_dish_id,
+                additional_items=additional_items,
                 max_total_inr=max_total_inr,
             )
             return _ok(cart)
