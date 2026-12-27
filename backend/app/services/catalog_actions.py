@@ -111,6 +111,9 @@ _PORTIONS_HI = {"ek": 1, "do": 2, "teen": 3, "char": 4, "chaar": 4, "paanch": 5}
 
 
 def quantity(message, default=1):
+    prefixed = re.search(r"\b(?:se|order|add|get|bring|send|want)\s+(\S+)\s+(?!sau\b|सौ)", message, re.I)
+    if prefixed and prefixed[1].casefold() in HINDI_COUNTS and prefixed[1].casefold() not in _PORTIONS_HI:
+        return HINDI_COUNTS[prefixed[1].casefold()]
     # In “Urban Co 37 se 2 Pav Bhaji”, 37 belongs to the venue.
     count = re.search(
         rf"\bse\s+({NUMBER}|{'|'.join(_PORTIONS_HI)})\s+"
@@ -317,3 +320,38 @@ def no_match(user, budget, *, minimum=None, conflicts=(), hinglish=False):
         f"No matching option in {user.city} fits the requested filters{note} "
         f"within ₹{budget} including fees. Would you like a different dish?"
     )
+
+
+# Keep number words local to order lines. Venue suffixes and prices are not portions.
+HINDI_COUNTS = dict(zip(
+    "एक दो तीन चार पाँच छह सात आठ नौ दस ग्यारह बारह तेरह चौदह पंद्रह सोलह सत्रह अठारह उन्नीस बीस".split(),
+    range(1, 21),
+))
+HINDI_COUNTS.update({"पांच": 5, "छः": 6, "छह": 6, "gyarah": 11, "barah": 12,
+                     "chhe": 6, "saat": 7, "aath": 8, "nau": 9, "das": 10, **_PORTIONS_HI})
+
+
+def split_order(message):
+    """Extract an explicit same-venue list without inventing missing quantities."""
+    text = message.strip().rstrip(".!।")
+    match = re.fullmatch(r"(.+?)\s+se\s+(.+?)\s+add\s+kar\s*(?:do|de)(?:,.*)?", text, re.I)
+    if match:
+        venue, body = match.groups()
+    else:
+        match = re.fullmatch(r"(?:please )?(?:add|order)\s+(.+?)\s+from\s+(.+?)(?:(?:,| under | within ).*)?", text, re.I)
+        if not match:
+            return None
+        body, venue = match.groups()
+    parts = re.split(r"\s+(?:aur|and|और|\+)\s+|,\s*", body, flags=re.I)
+    if len(parts) < 2:
+        return None
+    return venue, parts
+
+
+def line_quantity(line):
+    token = line.split()[0].casefold()
+    if token in HINDI_COUNTS:
+        return HINDI_COUNTS[token]
+    if token in NUMBERS or token.isdecimal():
+        return number(token)
+    return 1

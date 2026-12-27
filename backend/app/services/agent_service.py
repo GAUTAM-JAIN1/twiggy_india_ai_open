@@ -16,7 +16,8 @@ from sqlalchemy.orm import selectinload
 
 from app.db import get_session_factory
 from app.mcp_server import TOOLS, dispatch_tool
-from app.models import Restaurant, User
+from app.models import Dish, Restaurant, User
+from app.normalization import allergen_key
 from app.schemas.commerce import CartResponse
 from app.services import catalog_actions as catalog
 from app.services import commerce_service, internal_tools, llm, waiter_fsm
@@ -341,8 +342,27 @@ def _error(code: str, message: str):
     return {"ok": False, "error": {"code": code, "message": message}}
 
 
+_ALLERGEN = r"(?:dairy|milk|peanuts?|tree[ _-]?nuts?|gluten|soy|eggs?|shellfish|fish|sesame)"
+
+
+def extra_allergies(text):
+    found = re.findall(
+        rf"\b(?:allergic to|allergy to|no|without|avoid)\s+({_ALLERGEN})\b"
+        rf"|\b({_ALLERGEN})[- ](?:allerg(?:y|ic)|free)\b", text, re.I
+    )
+    return {allergen_key("dairy" if (a or b).lower() == "milk" else a or b) for a,b in found}
+
+
 class Turn:
     def __init__(self, user: User, message: str, state, voice_mode: bool = False):
+        self.declared = extra_allergies(message)
+        self.extra = sorted((set((state.pending or {}).get("extra_allergens", [])) | self.declared)
+                            - {allergen_key(a) for a in user.allergens})
+        if self.extra:
+            # A temporary restriction must never mutate the stored profile.
+            user = User(id=user.id, diet=user.diet, default_budget=user.default_budget,
+                        city=user.city, lat=user.lat, lng=user.lng, address=user.address,
+                        allergens=[*user.allergens, *self.extra])
         self.user = user
         self.hi = bool(HINGLISH.search(message) or (state.pending or {}).get("hinglish"))
         if user.diet == "jain" or (self.hi and voice_mode):
@@ -377,14 +397,15 @@ class Turn:
         self.spice = re.search(r"\b(extra spicy|spicy|medium|mild)\b", message.lower())
         if re.search(r"\b(?:less|not|no) spicy", message, re.IGNORECASE):
             self.spice = None
-        cap = user.default_budget
-        if state.pending and re.search(
-            r"\b(?:swap|make it|make that|set quantity|replace|change|preview|same restaurant)\b",
-            message,
-            re.IGNORECASE,
-        ):
-            cap = min(cap, state.pending.get("budget_inr", cap))
+        # Preserve a lower session ceiling through edits, rejected writes and
+        # side questions. Never carry a confirmation along with that ceiling.
+        prior_cap = (state.pending or {}).get("budget_inr", user.default_budget)
+        cap = min(prior_cap, user.default_budget)
+        if re.search(r"\b(?:new budget|budget now|change (?:my )?order budget to)\b", message, re.I):
+            cap = user.default_budget
         self.budget = _budget(message, cap)
+        self.keep_limit = True
+        self.batch = None
         self.allowed = set(TOOLS) - {"place_order", "cancel_order", "add_to_cart"}
         generic = catalog.MEAL_WORDS.search(message) or re.search(r"\bdish\b", message, re.I)
         self.fast = bool(re.search(r"\b(?:fast|quick|jaldi)\b", message, re.I))
@@ -470,6 +491,15 @@ class Turn:
             return False
         return self.eta is None or dish["eta_mins"] <= int(self.eta[1])
 
+    async def session_conflicts(self, args):
+        async with get_session_factory()() as db:
+            cart = await commerce_service.get_cart_view(db, self.user)
+            ids = {args.get("dish_id"), *(args.get("additional_items") or {})} - {None}
+            if not args.get("replace_cart"):
+                ids.update(i.dish_id for i in cart.items if i.dish_id != args.get("swap_dish_id"))
+            data = await db.scalars(select(Dish.allergens).where(Dish.id.in_(ids)))
+            return find_allergen_conflicts(self.extra, [a for values in data for a in values])
+
     async def invoke(self, name, args, *, checkout=False):
         if name in {"get_menu", "search_restaurants"} and isinstance(args, dict):
             args = dict(args)
@@ -541,7 +571,8 @@ class Turn:
             elif not isinstance(args, dict):
                 result = _error("INVALID_ARGUMENTS", "Expected a JSON object.")
             elif name == "add_to_cart" and (
-                not isinstance(args.get("dish_id"), str)
+                ("additional_items" in args and args["additional_items"] != self.batch)
+                or not isinstance(args.get("dish_id"), str)
                 or args["dish_id"] not in self.dishes
                 or not self.matches_request(self.dishes[args["dish_id"]])
                 or (
@@ -562,7 +593,15 @@ class Turn:
                     "Use a dish from get_menu or view_cart. Never discard without permission.",
                 )
             else:
-                result = await dispatch_tool(self.user.id, name, args)
+                conflicts = []
+                if self.extra and name in {"add_to_cart", "preview_order", "place_order"}:
+                    conflicts = await self.session_conflicts(args)
+                if conflicts:
+                    result = _error("GUARDRAIL_ALLERGEN_VIOLATION",
+                                    "Blocked by your stated allergy to " + ", ".join(conflicts) + ".")
+                    result["error"]["details"] = {"conflicts": conflicts}
+                else:
+                    result = await dispatch_tool(self.user.id, name, args)
         except ValidationError:
             result = _error("INVALID_ARGUMENTS", "Check the tool parameter types and required fields.")
         except (SQLAlchemyError, OSError, RuntimeError) as exc:
@@ -592,6 +631,8 @@ class Turn:
         if not result["ok"]:
             return
         data = result["data"]
+        if name == "place_order" or name == "clear_cart":
+            self.keep_limit = False
         if name == "search_restaurants":
             self.restaurants.update({r["id"]: r for r in data["restaurants"]})
         elif name == "recommend_dishes":
@@ -609,6 +650,9 @@ class Turn:
             rest = data["restaurant"]
             self.restaurants.setdefault(rest["id"], rest)
             self.last_restaurant = {k: rest[k] for k in ("id", "name", "city", "is_open") if k in rest}
+            if self.extra:
+                for d in data["dishes"]:
+                    d["allergen_conflicts"] = find_allergen_conflicts(self.user.allergens, d["allergens"])
             self.dishes.update({d["id"]: d for d in data["dishes"]})
         elif name in {"remove_cart_item", "clear_cart"}:
             yield "cart_update", data
@@ -1132,12 +1176,46 @@ class Turn:
                 async for event in self.add_and_preview(selected, quantity=qty):
                     yield event
                 return
+            if self.eta:
+                self.pending = {"search_message": self.message, "budget_inr": self.budget}
             yield (
                 "token",
                 {"text": catalog.no_match(
                     self.user, self.budget, minimum=minimum, conflicts=conflicts, hinglish=self.hi
                 )},
             )
+
+    async def add_list(self, venue, parts):
+        """Resolve a single menu, then submit one validated, all-or-nothing MCP write."""
+        self.exact_lookup = True
+        async for event in self.invoke("search_restaurants", {"query": venue, "only_open": True}):
+            yield event
+        rest = _shortcut(venue, self.result["data"]["restaurants"]) if self.result["ok"] else None
+        if not rest:
+            yield "token", {"text": "Which open restaurant should I use for all the dishes?"}
+            return
+        async for event in self.invoke("get_menu", {"restaurant_id": rest["id"]}):
+            yield event
+        if not self.result["ok"]:
+            yield "token", {"text": self.result["error"]["message"]}
+            return
+        basket = {}
+        for part in parts:
+            matches = catalog.references(self.result["data"]["dishes"], part)
+            if len(matches) != 1 or not self.matches_request(matches[0]):
+                yield "token", {"text": "I couldn’t match every dish. Please specify the variants. Cart unchanged."}
+                return
+            dish = matches[0]
+            if not dish["diet_compatible"] or dish["allergen_conflicts"] or not dish["is_available"]:
+                yield "token", {"text": catalog.menu_answer(dish, self.user, self.budget) + " Cart unchanged."}
+                return
+            did = dish["id"]
+            basket[did] = basket.get(did, 0) + catalog.line_quantity(part)
+        first = next(iter(basket))
+        count = basket.pop(first)
+        self.batch = basket
+        async for event in self.add_and_preview(self.dishes[first], quantity=count, additional_items=basket):
+            yield event
 
     async def named_request(self, venue):
         """A model proposes a lookup. Only verified references may drive writes."""
@@ -1338,6 +1416,23 @@ class Turn:
 
     async def run(self):
         pending = self.state.pending
+        if self.extra and self.declared:
+            conflicts = await self.session_conflicts({})
+            if conflicts:
+                yield "token", {"text": "Your cart contains " + ", ".join(conflicts) +
+                                ". Checkout is blocked. Please remove the conflicting items."}
+                return
+            check_id = re.search(r"\bD\d{4}\b", self.message, re.I)
+            if check_id:
+                async with get_session_factory()() as db:
+                    dish = await db.get(Dish, check_id[0].upper())
+                if dish:
+                    async for event in self.invoke("get_menu", {"restaurant_id": dish.restaurant_id}):
+                        yield event
+                    item = self.dishes.get(dish.id)
+                    if item and item["allergen_conflicts"]:
+                        yield "token", {"text": catalog.menu_answer(item, self.user, self.budget) + " Cart unchanged."}
+                        return
         affirmative = _is_checkout_affirmative(self.message)
         # Do not treat an amount as consent to a different receipt.
         quoted = re.findall(r"(?:₹|rs\.?|inr)\s*([\d,]+)", self.message, re.I)
@@ -1421,6 +1516,7 @@ class Turn:
             return
 
         if _CLEAR_CART_RE.search(self.message):
+            self.keep_limit = False
             async with get_session_factory()() as db:
                 db_user = await db.get(User, self.user.id)
                 empty = await commerce_service.clear_cart(db, db_user or self.user)
@@ -1569,7 +1665,18 @@ class Turn:
             if handled:
                 return
         # Profile guardrails (budget, diet, allergens, city) CANNOT be modified via chat text.
-        if _PROFILE_EDIT_CHAT_RE.search(self.message):
+        explicit_ids = re.findall(r"\bD\d{4}\b", self.message, re.I)
+        batch = catalog.split_order(self.message)
+        if (batch or len(explicit_ids) > 1) and "add_to_cart" in self.allowed:
+            if not batch:
+                yield "token", {"text": "Please specify each dish and quantity from one restaurant."}
+                return
+            async for event in self.add_list(*batch):
+                yield event
+            return
+        if _PROFILE_EDIT_CHAT_RE.search(self.message) and not (
+            explicit_ids and "add_to_cart" in self.allowed and re.search(r"\bbudget\s*₹?\d+",self.message,re.I)
+        ):
             text = (
                 f"Main chat se aapka profile budget ya limits change nahi kar sakti — abhi aapka locked budget ₹{self.user.default_budget} hai "
                 f"(diet: {self.user.diet}). Budget, diet ya allergy settings aap Profile panel se update kar sakte hain."
@@ -1674,7 +1781,7 @@ class Turn:
         )
         # Resolve a Hinglish venue directly when the dish ID is explicit.
         named_add = re.fullmatch(
-            r"([^,!?]+?)\s+se\s+.*?\bD\d{4}\s+add\s+(?:kar\s*(?:do|de)|karo)[.!।]*",
+            r"([^,!?]+?)\s+se\s+.*?\bD\d{4}\s+add\s+(?:kar\s*(?:do|de)|karo)(?:,?\s+(?:total|budget|under|within)\b.*)?[.!।]*",
             self.message, re.I,
         )
         if named_add:
@@ -1685,6 +1792,8 @@ class Turn:
             if trailing_add:
                 venue = venue[:trailing_add.start()]
                 explicit_item = True
+        if explicit_ids and venue:
+            venue = re.split(r"\s+(?:only if|is safe|is it|if it)\b",venue,flags=re.I)[0]
         explicit_dish_check = bool(
             venue
             and re.search(
@@ -1947,7 +2056,17 @@ async def stream_turn(
     if state is None:
         yield "error", {"message": "A message is already being processed in this session."}
         return
-    turn = Turn(user, message, state, voice_mode)
+    # Re-run the verified original search when the user changes only ETA.
+    prior_search = (state.pending or {}).get("search_message")
+    eta_edit = re.fullmatch(
+        r"(?:within |make it |up to )?(\d{1,3})\s*(?:mins?|minutes?)"
+        r"(?: chalega| is fine| works)?(?:,? (?:baaki sab same rakho|keep everything else the same))?[.!]?",
+        message, re.I,
+    )
+    effective = message
+    if prior_search and eta_edit:
+        effective = re.sub(r"\b\d{1,3}\s*(?:minutes?|mins?)\b", eta_edit[1]+" minutes", prior_search, flags=re.I)
+    turn = Turn(user, effective, state, voice_mode)
     answer = ""
     complete = False
     try:
@@ -1988,6 +2107,10 @@ async def stream_turn(
             {key: r[key] for key in ("id", "name", "city")}
             for r in turn.restaurants.values()
         ] if complete else []
+        if turn.extra:
+            turn.pending = {**(turn.pending or {}), "extra_allergens": turn.extra}
+        if complete and turn.keep_limit and turn.budget < user.default_budget:
+            turn.pending = {**(turn.pending or {}), "budget_inr": turn.budget}
         await asyncio.shield(finish_turn(
             state,
             message,
@@ -1995,7 +2118,9 @@ async def stream_turn(
             (
                 {**(turn.pending or {}), "last_restaurant": turn.last_restaurant, "hinglish": turn.hi}
                 if complete and turn.last_restaurant
-                else (turn.pending if complete else None)
+                else (turn.pending if complete else {
+                    "extra_allergens": turn.extra, "budget_inr": turn.budget,
+                })
             ),
             references,
         ))

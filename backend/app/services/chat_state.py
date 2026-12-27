@@ -52,6 +52,9 @@ async def begin_turn(user_id: str, session_id: str) -> ChatSession | None:
             pending = row.pending
             preserved_ctx: dict = {}
             if pending:
+                for key in ("budget_inr", "extra_allergens"):
+                    if key in pending:
+                        preserved_ctx[key] = pending[key]
                 if pending.get("consultation"):
                     preserved_ctx["consultation"] = pending["consultation"]
                 if pending.get("last_restaurant"):

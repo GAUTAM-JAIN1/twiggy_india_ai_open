@@ -624,6 +624,24 @@ async def handle_active_consultation(turn, state: dict, yes_pattern: re.Pattern[
                     yield "token", {"text": catalog.refusal(turn.result["error"], hinglish=hi)}
                 return
 
+    # Relax preferences only when the user asks. Never discard hard limits,
+    # exclusions, diet or allergies along with a category.
+    reset_category = re.search(
+        r"category.{0,30}(?:मतलब नहीं|koi preference nahi|doesn.t matter|बदलो|badal|బదులు)"
+        r"|any category|jo available|जो available|kuch bhi chalega|कुछ भी चलेगा",
+        turn.message, re.I,
+    )
+    if reset_category:
+        state["meal_category"] = None
+        state["query"] = ""
+        if re.search(r"spice.{0,20}(?:preference nahi|doesn.t matter)|any spice", turn.message, re.I):
+            state["spice_pref"] = None
+        state.update(offered_dishes=[], shown_dish_ids=[], shown_canonical_names=[])
+        yield "__handled__", True
+        async for event in _run_recommendation(turn, state, hi=hi):
+            yield event
+        return
+
     # Hand off complex reasoning / comparisons / unexpected follow-ups to the grounded LLM (preserving context).
     if _COMPLEX_REASONING_RE.search(turn.message):
         return
@@ -657,7 +675,9 @@ async def handle_active_consultation(turn, state: dict, yes_pattern: re.Pattern[
     if stage == "offered":
         # Apply a refinement BEFORE "more" or fuzzy item selection. Even a
         # repeated explicit heat request must never be interpreted as an add.
-        if nlu.spice_pref != "none" or _NOT_SPICY_RE.search(nlu.normalized_text):
+        if (nlu.spice_pref != "none" or _NOT_SPICY_RE.search(nlu.normalized_text)
+                or re.fullmatch(r"(?:healthy|light|cheat(?: meal)?)[.!।]*", turn.message, re.I)):
+            state.update(shown_dish_ids=[], shown_canonical_names=[])
             yield "__handled__", True
             _extract_slots_into(state, nlu, turn.message)
             state["offered_dishes"] = []
@@ -730,11 +750,14 @@ async def handle_active_consultation(turn, state: dict, yes_pattern: re.Pattern[
                     "diet_compatible": True,
                     "allergen_conflicts": [],
                 }
-                async for event in turn.invoke("add_to_cart", {"dish_id": chosen["dish_id"], "quantity": 1}):
-                    yield event
-                if not turn.result["ok"]:
-                    yield "token", {"text": catalog.refusal(turn.result["error"], chosen, hinglish=hi)}
-                    return
+            turn.batch = {d["dish_id"]: 1 for d in chosen_list[1:]}
+            async for event in turn.invoke("add_to_cart", {
+                "dish_id": chosen_list[0]["dish_id"], "quantity": 1, "additional_items": turn.batch
+            }):
+                yield event
+            if not turn.result["ok"]:
+                yield "token", {"text": catalog.refusal(turn.result["error"], hinglish=hi)}
+                return
             async for event in turn.invoke("preview_order", {}):
                 yield event
             if not turn.result["ok"]:
@@ -779,17 +802,10 @@ async def handle_active_consultation(turn, state: dict, yes_pattern: re.Pattern[
 
     # Stages: ask_category | ask_health | ask_spice
     _extract_slots_into(state, nlu, turn.message)
-    next_stage = _next_stage(state)
+    # One clarification has already been asked. Offer safe choices now.
     yield "__handled__", True
-    if next_stage == "offered":
-        async for event in _run_recommendation(turn, state, hi=hi):
-            yield event
-        return
-
-    state["stage"] = next_stage
-    state["hinglish"] = hi
-    turn.pending = {"consultation": state, "hinglish": hi}
-    yield "token", {"text": _slot_question(next_stage, hi=hi, voice_mode=turn.voice_mode)}
+    async for event in _run_recommendation(turn, state, hi=hi):
+        yield event
 
 
 async def handle_active_consultation_end_noop():  # pragma: no cover
