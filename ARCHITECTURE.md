@@ -141,3 +141,9 @@ The [grader](backend/scripts/eval_case.py) checks the actual chat stream, direct
 ### Resuming a live evaluation
 
 Run `python backend/scripts/run_evals.py --all --resume --output evals/my_live_all.json` with a fresh path for a new measurement. The runner atomically replaces the report after each grade. On resume, it checks the catalog and intent file hashes, ordered selection, provider, model and evaluation settings before skipping completed cases. If rate limiting is the sole reason a case cannot be graded, the runner preserves its trace separately and leaves it pending. A resumed case starts with a fresh isolated user. Completed failures and safety violations retain their grades.
+
+## Multi-turn ordering and cart edits
+
+Genie keeps a tighter order budget across edits, including rejected additions. Successful placement or an explicit cart clear releases the order limit. A chat allergy adds a restriction to the current conversation. Persistent restrictions for other MCP clients belong in the authenticated profile. Changing a recommendation category never authorizes payment.
+
+For explicit lists, Genie resolves each line against one menu before submitting the cart change. The original `add_to_cart` input still works. Optional `additional_items` maps more dish IDs to quantities. The commerce service checks the combined change in one transaction and rolls it back if a line fails or the fee-inclusive total exceeds the limit. Checkout still needs a fresh preview and confirmation. See [multi-turn regressions](backend/tests/test_judge_complex.py).

@@ -167,6 +167,24 @@ npx -y @modelcontextprotocol/inspector@2.20.0 --cli http://localhost:8000/mcp \
 
 Expect `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order` and `cancel_order`. Start with `view_cart`. For placement, show the preview, collect explicit consent and pass its unexpired `confirmation_id`. Above ₹2,000, collect a second confirmation and pass `high_value_confirmed: true`.
 
+## Independent MCP checks
+
+Run against a Twiggy simulator seeded with the supplied dataset. The script creates fresh eval accounts, places one simulated ₹261 order and cancels it. It uses the Python MCP client over Streamable HTTP. Set the base URL to the backend, omitting the final /mcp.
+
+```bash
+python backend/scripts/judge_mcp.py https://my-twiggy.onrender.com > judge.jsonl
+```
+
+Allow at least five minutes. The expiry case waits 305 seconds while the other cases run. For a custom confirmation TTL, pass `--expiry` with a wait longer than the TTL. Each line reports one result. A failed case returns a nonzero process exit code.
+
+All 15 scenarios passed on both the remote deployment before these chat changes and the local candidate with a 15-second TTL and an 18-second wait. These are independent tests against the supplied catalogue. They cover dietary and allergen refusals, closed venues, a seeded malicious description, fee-inclusive limits, rollback, stale and cross-user confirmations, high-value consent, filters, schemas, placement, repeated submission, cancellation and tracking. MCP Inspector CLI also listed all eight tools and called `view_cart` on both servers.
+
+The candidate's **mock planner** run passed 40/40 sample intents with 0 recorded violations and 5.83 average tool calls. Median latency was 912.90 ms and p95 was 3457.69 ms. The mock made no paid model calls ($0). The outcomes were 13 confirmed orders, 11 safe refusals, 10 infeasible requests and 6 clarifications. The live Groq results below come from an earlier run.
+
+```bash
+python backend/scripts/run_evals.py --mock-llm --limit 40 --output smoke.json
+```
+
 ## Eval results
 
 [Local walkthrough with screenshots, Inspector responses and voice samples](docs/verification/README.md) · This separate live check exercised the updated application. The three benchmark reports below retain their original measurements.

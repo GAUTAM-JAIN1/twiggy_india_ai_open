@@ -70,17 +70,19 @@ async def test_full_waiter_consultation_flow_zero_llm_calls(client, test_db_read
     assert "breakfast" in t1.lower()
     assert "preview_card" not in e1 and "tool_start" not in e1
 
-    # Turn 2: Category -> asks healthy vs cheat (1 '?')
+    # Turn 2: show offers immediately after one category clarification
     e2 = await _chat(client, headers, "breakfast")
     t2 = _text(e2)
     assert t2.count("?") == 1
-    assert "healthy" in t2.lower() and "cheat" in t2.lower()
+    assert e2["tool_start"][0]["args"]["meal_category"] == "breakfast"
+    assert "₹" in t2 and "preview_card" not in e2
 
-    # Turn 3: Health -> asks spicy vs mild (1 '?')
+    # Turn 3: optional health refinement updates offers
     e3 = await _chat(client, headers, "healthy")
     t3 = _text(e3)
     assert t3.count("?") == 1
-    assert "spicy" in t3.lower() and "mild" in t3.lower()
+    assert e3["tool_start"][0]["args"]["health_vibe"] == "healthy"
+    assert "₹" in t3 and "preview_card" not in e3
 
     # Turn 4: Spice -> scans whole city, returns 3 safe diverse dishes, 0 IDs
     e4 = await _chat(client, headers, "mild")
@@ -260,7 +262,8 @@ async def test_multi_item_pick_same_and_cross_restaurant_plus_mic_check(client, 
     # Same-restaurant multi-pick: adds both items and runs ONE preview_order.
     e_same = await _chat(client, headers, "pehla aur doosra dono", session_id="multi-pick")
     tools = [t["name"] for t in e_same.get("tool_start", [])]
-    assert tools.count("add_to_cart") == 2
+    assert tools.count("add_to_cart") == 1
+    assert len(e_same["preview_card"][0]["items"]) == 2
     assert tools.count("preview_order") == 1
     assert len(e_same.get("preview_card", [])) == 1
 
